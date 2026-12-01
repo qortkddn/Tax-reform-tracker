@@ -251,7 +251,7 @@ footer p{margin:0 0 6px}
 <div class="fld"><label for="hreg">등기 여부</label><select id="hreg"><option value="y">등기</option><option value="n">미등기</option></select></div>
 </div>
 <label class="chk"><input type="checkbox" id="hone" checked>1세대 1주택 비과세 요건을 갖췄어요 (2년 이상 보유, 조정대상지역 취득분은 2년 거주)</label>
-<label class="chk"><input type="checkbox" id="hsen">만 65세 이상이고, 이 수도권 주택을 판 뒤 비수도권으로 이주해요</label>
+<label class="chk"><input type="checkbox" id="hsen">이 수도권 주택을 판 뒤 비수도권으로 이주해요 (나이는 위 '나이' 입력 기준)</label>
 </div></details>
 </div>
 <div class="integ" id="ig-home"></div>
@@ -402,7 +402,7 @@ var DEP_C={inc:100,pay:500},DEP_G={inc:300,pay:750};
 function incCalc(P,gov){var nc=nDeps(P,DEP_C),n=gov?nDeps(P,DEP_G):nc,ci=readI(11),li=readI(12),biz=P.type!="wage",car=0;
  if(gov&&biz&&ci.price!==""&&ci.biz!=="")car=carDed(ci,CAR_G[ci.kind]).ok-carDed(ci,800).ok;
  var tb=Math.max(+P.tb-150*(n-nc)-car,0),calc=prog(tb),rent=$("f1rent").value;
- var rc=(rent!==""&&rentOK(P).ok)?Math.min(+rent,gov?1200:1000)*rentRate(P):0,lc=biz?leaveCr(li,!gov):0,cr=Math.min(rc+lc,calc);
+ var rc=(rent!==""&&rentOK(P).ok)?Math.min(+rent,gov?1400:1000)*rentRate(P):0,lc=biz?leaveCr(li,!gov):0,cr=Math.min(rc+lc,calc);
  return{n:n,car:car,tb:tb,calc:calc,rent:rc,leave:lc,cr:cr,dec:calc-cr,tot:(calc-cr)*1.1}}
 
 /* ── 부가가치세 요건 ── */
@@ -435,7 +435,7 @@ function comp(h,year,gov){if(h.cnt!="1")return compMulti(h,year,gov);var pub=+h.
  if(gov)cred=Math.min(cred,yr<=2027?800:600);var fin=after-cred;return{ded:ded,fmr:fmr,tb:tb,calc:calc,pd:pd,cr:cr,cred:cred,tax:fin,nong:fin*.2,tot:fin*1.2}}
 function holdYears(h){var a=[];for(var y=2027;y<=+h.y;y++)a.push(y);return a}
 function hold(h,gov){var t=0;holdYears(h).forEach(function(y){t+=prop(+h.pub,h.cnt=="1").tot+comp(h,y,gov).tot});return t}
-function sale(h,gov){var Y=+h.y>=2029?"2029":h.y,a=acq(h,gov),P={c:{sell:h.sell,buy:h.buy,exp:a.tot+(+$("hexp").value||0),y:Y,hold:h.hold,live:h.live,cnt:h.cnt,reg:$("hreg").value,adj:h.adj,one:h.cnt=="1"&&$("hone").checked,sen:$("hsen").checked}};return cgCalc(P,gov?GOV:CUR)}
+function sale(h,gov){var Y=+h.y>=2029?"2029":h.y,a=acq(h,gov),P={c:{sell:h.sell,buy:h.buy,exp:a.tot+(+$("hexp").value||0),y:Y,hold:h.hold,live:h.live,cnt:h.cnt,reg:$("hreg").value,adj:h.adj,one:h.cnt=="1"&&$("hone").checked,sen:$("hsen").checked,age:h.age}};return cgCalc(P,gov?GOV:CUR)}
 /* ── 법인세 (만원) ── */
 var KBR=[[20000,.10,0],[2000000,.20,2000],[30000000,.22,42000],[1e12,.25,942000]];
 function ktax(tb){if(tb<=0)return 0;for(var i=0;i<KBR.length;i++)if(tb<=KBR[i][0])return tb*KBR[i][1]-KBR[i][2]}
@@ -501,14 +501,14 @@ function carYears(i,lim){var tot=+i.price*(+i.biz/100),dep=tot/5;return dep<=lim
 function leaveCr(i,on){return(on&&i.ok&&i.n!=="")?+i.n*(i.size=="sme"?1300:900):0}
 function bizNeed(P){return P.type=="wage"?"개인사업자에게만 해당돼요. 소득 탭에서 소득 유형을 사업자 또는 '근로소득 + 사업소득 둘 다'로 바꿔 주세요."+go("inc",0):P.tb===""?"종합소득 과세표준을 입력해 주세요."+go("inc",0):""}
 function deemed(P,pref){var s=$("f3sales").value,b=$("f3buy").value;if(s===""||b==="")return{v:0,l:"-"};var r,l;if(P.b.form=="corp"){r=6/106;l="6/106"}else if(pref&&+s<=40000){r=9/109;l="9/109"}else{r=8/108;l="8/108"}return{v:+b*W*r,l:l}}
-function card(P,gov){var p=$("f4pay").value;if(p===""||!cardOK(P).ok)return 0;return Math.min(+p*W*(gov?.012:.013),(gov?500:1000)*W)}
+function card(P,gov){var p=$("f4pay").value;if(p===""||!cardOK(P).ok)return 0;return Math.min(+p*W*.013,1000*W)}/* 재경위 수정(11.30): 정부안 1.2%·500만원 대신 현행 1.3%·1,000만원 1년 연장 */
 
 /* ── 양도소득세 (만원 단위) ── */
 function ltRate(lt,h,r){h=Math.floor(h);r=Math.floor(r);if(h<3)return 0;if(r<2)return .02*Math.min(h,15);
  if(lt=="2028")return .02*Math.min(h,10)+.06*Math.min(r,10);
  if(lt=="2029")return .08*Math.min(r,10);
  return .04*Math.min(h,10)+.04*Math.min(r,10)}
-function cgB(P){var c=P.c;return{s:+c.sell,gain:Math.max(+c.sell-(+c.buy)-(+c.exp),0),h:+c.hold,r:+c.live,n:+c.cnt,adj:c.adj,reg:c.reg=="y",one:c.cnt=="1"&&c.one,sen:c.sen}}
+function cgB(P){var c=P.c;return{s:+c.sell,gain:Math.max(+c.sell-(+c.buy)-(+c.exp),0),h:+c.hold,r:+c.live,n:+c.cnt,adj:c.adj,reg:c.reg=="y",one:c.cnt=="1"&&c.one,sen:c.sen,age:+c.age||0}}
 function sur(b,hv,Y){if(b.n<2||!b.adj)return 0;var full=b.n==2?20:30;if(hv!="gov"||b.h<2||Y=="2029")return full;return Y=="2027"?(b.n==2?5:10):(b.n==2?10:15)}
 var CUR={lt:"cur",bd:"cur",hv:"cur",sr:"cur"},GOV={lt:"Y",bd:"gov",hv:"gov",sr:"gov"};
 function only(k,v){var o={};for(var x in CUR)o[x]=CUR[x];o[k]=v;return o}
@@ -525,7 +525,7 @@ function cgCalc(P,s,Yo){var b=cgB(P),Y=Yo||P.c.y,o={gain:b.gain,exempt:false,tx:
  var m=[prog(o.tb)+o.tb*o.sur/100,o.sur?"기본세율 + "+o.sur+"%p 중과":"기본세율"];
  if(b.h<1&&o.tb*.7>m[0])m=[o.tb*.7,"단기 70%"];else if(b.h<2&&o.tb*.6>m[0])m=[o.tb*.6,"단기 60%"];
  o.calc=m[0];o.lab=m[1];
- if(s.sr=="gov"&&b.one&&b.sen&&b.r>=5&&(Y=="2027"||Y=="2028")){o.red=Math.min(o.calc*(Y=="2027"?.5:.3),Y=="2027"?50000:30000);o.nong=o.red*.2}
+ if(s.sr=="gov"&&b.one&&b.sen&&b.r>=5&&(Y=="2027"||Y=="2028")){var old=b.age>=60;/* 재경위 수정: 60세 이상 50%·30%(5억·3억), 60세 미만 25%·15%(2억·1억) */o.red=Math.min(o.calc*(Y=="2027"?(old?.5:.25):(old?.3:.15)),Y=="2027"?(old?50000:20000):(old?30000:10000));o.nong=o.red*.2}
  o.tax=(o.calc-o.red)*1.1+o.nong;return o}
 function cgNeed(P){return hNeed(H())}
 function cgAmt(P,i,p){var o=cgCalc(P,p);return{v:-o.tax*W,t:man(o.tax)}}
@@ -543,10 +543,10 @@ need:function(P){return !P.deps.length?"부양가족을 추가해 주세요."+go
 amt:function(P,i,p){var nc=nDeps(P,DEP_C),n=nDeps(P,p.lim),tb=Math.max(+P.tb-150*(n-nc),0);return{v:-prog(tb)*1.1*W,t:n+"명 공제 · 산출세액 "+man(prog(tb))}},
 detail:function(P,it,f){return P.deps.map(function(d,k){return '<li><b>'+(k+1)+'. '+REL[d.rel]+(d.rel!="spouse"&&d.age!==""?" "+d.age+"세":"")+(d.dis?" · 장애인":"")+'</b><br>현행 '+verdict(depOK(d,it.pc.lim))+' → 정부안 '+verdict(depOK(d,it.pg.lim))+(f?' → 확정안 '+verdict(depOK(d,f.p.lim)):'')+'</li>'}).join("")},
 guide:[["소득금액 vs 총급여",'<table><tr><th>용어</th><th>뜻</th></tr><tr><td>총급여</td><td>연봉에서 비과세소득(식대 등)만 뺀 금액</td></tr><tr><td>소득금액</td><td>총수입에서 필요경비를 뺀 금액. 근로소득은 총급여 − 근로소득공제</td></tr></table><p>그래서 근로소득만 있으면 <b>총급여</b> 기준(500만 → 750만원), 그 외에는 <b>소득금액</b> 기준(100만 → 300만원)으로 따로 정해져 있어요.</p>'],["무엇을 합치나",'<ul><li>종합소득·퇴직소득·양도소득금액을 <b>모두 합친 연간 금액</b>으로 판정해요. 퇴직금이나 집을 판 해에는 요건을 넘을 수 있어요.</li><li>분리과세되는 소득(2천만원 이하 금융소득, 분리과세 기타소득 등)과 비과세소득은 넣지 않아요.</li><li>재산은 보지 않아요. 재산이 많아도 소득요건과 나이·생계요건만 맞으면 공제돼요.</li></ul>']],ml:"소득세·지방소득세 감소",note:"추가 공제만큼 과세표준을 줄여 누진세율로 산출세액을 다시 계산했어요. 입력한 과세표준은 현행 기준으로 부양가족 공제가 반영된 값이라고 봐요."},
-{sec:"inc",title:"월세세액공제 대상 월세액 확대",passed:false,fin:null,
+{sec:"inc",title:"월세세액공제 대상 월세액 확대",passed:false,fin:null,cmte:"<b>정부안에서 수정</b>: 한도를 1,200만원이 아니라 <b>연 1,400만원</b>까지 늘려요",
 cur:"연 월세액 1,000만원 한도, 공제율 15% (소득이 낮으면 17%)",
 gov:"연 월세액 1,200만원 한도로 확대. 공제율은 동일",
-pc:{cap:1000},pg:{cap:1200},
+pc:{cap:1000},pg:{cap:1400},
 why:"주거비 부담을 덜어주려는 취지예요.",when:"2027.1.1 적용 예정(발표 기준)",
 f:[{k:"rent",l:"연 월세 지급액 (만원)",ph:"예: 1200"}],
 need:function(P,i){return i.rent===""?"연 월세 지급액을 입력해 주세요.":P.inc===""?"소득을 입력해 주세요."+go("inc",0):""},
@@ -571,7 +571,7 @@ need:function(P,i){return i.sales===""||i.buy===""?"연 매출액과 매입액�
 amt:function(P,i,p){var d=deemed(P,p.pref);return{v:d.v,t:fmt(d.v)+" ("+d.l+")"}},
 detail:function(P,it,f,i){return '<li>'+(P.b.form=="corp"?'<span class="n">우대 대상 아님</span>: 법인 음식점은 6/106 고정'+go("vat"):+i.sales>40000?'<span class="n">우대 대상 아님</span>: 연 매출 4억원 초과':'<span class="y">우대 대상</span> · 개인 음식점, 연 매출 4억원 이하')+'</li>'+(function(){var a=deemed(P,true),b=deemed(P,false),d=a.v-b.v;return d>0.5?'<li>정부안이 <b>통과되지 않으면</b> 2027년부터 8/108이 돼서 공제액이 '+fmt(b.v)+'으로 <b>'+fmt(d)+' 줄어요</b></li>':''})()},
 ml:"올해(2026년)와 비교한 공제액 변화",note:"비교 기준은 올해(2026년) 공제율이에요. 정부안대로 연장되면 올해와 같고, 연장이 안 되면 위처럼 줄어요."},
-{sec:"vat",title:"신용카드 매출 세액공제 축소",passed:false,fin:null,
+{sec:"vat",title:"신용카드 매출 세액공제 축소",passed:false,fin:null,cmte:"<b>정부안에서 수정</b>: 공제율 1.2%·한도 500만원으로 줄이는 대신, <b>현행 1.3%·연 1,000만원을 1년 연장</b>(2027년까지). 그래서 올해와 비교해 변화가 없어요",
 cur:"공제율 1.3%, 연간 한도 1,000만원 (한시 우대, 2026.12.31 일몰 예정)",
 gov:"공제율 1.2%, 연간 한도 500만원. 2027.1.1 이후 카드매출분부터 적용",
 pc:{g:false},pg:{g:true},
@@ -581,7 +581,7 @@ need:function(P,i){return i.pay===""?"연 결제금액을 입력해 주세요.":
 amt:function(P,i,p){var v=card(P,p.g);return{v:v,t:cardOK(P).ok?fmt(v):"대상 아님"}},
 detail:function(P){var r=cardOK(P);return '<li>'+(r.ok?'<span class="y">요건 충족</span> · 개인사업자, 대상 업종, 직전연도 공급가액 10억원 이하':'<span class="n">공제 대상 아님</span>: '+r.w.join(", ")+go("vat"))+'</li>'},
 ml:"세액공제 변화",note:"비교 기준은 올해(2026년) 우대 공제율 1.3%·한도 1,000만원이에요. 정부안이 통과되지 않으면 2027년부터 법 원칙인 1%·연 500만원이 적용돼요(부가가치세법 제46조). 납부세액 한도는 위 통합 계산에 반영돼요."},
-{sec:"home",title:"팔 때: 장기보유특별공제 → 장기거주소득공제",passed:false,fin:null,
+{sec:"home",title:"팔 때: 장기보유특별공제 → 장기거주소득공제",passed:false,fin:null,cmte:"<b>정부안대로 통과</b>: 2028년 보유 2%+거주 6%, 2029년부터 거주 8%, 공제 한도 2028년 20억원·2029년 10억원. 부득이한 비거주 인정 기간 3년 → 4년, 리모델링 기간 50%·어린이집 사용 기간도 거주로 인정",
 cur:"1세대 1주택: 보유 연 4% + 거주 연 4% (각 최대 40%, 합계 최대 80%). 공제액 상한 없음",
 gov:"주택은 '장기거주소득공제'로 개편. 2027년까지 현행 유지 → 2028년 보유 연 2% + 거주 연 6% → 2029년부터 거주 연 8%만 인정. 공제액 상한 신설 (2028년 20억원, 2029년 이후 10억원)",
 pc:CUR,pg:only("lt","Y"),
@@ -603,7 +603,7 @@ why:"장기간 실거주한 1주택자의 거래 부담을 덜어주려는 취�
 need:cgNeed,amt:cgAmt,
 detail:function(P){var b=cgB(P),w=[];if(!b.reg)return '<li><span class="n">해당 없음</span>: 미등기 양도는 기본공제가 배제돼요</li>';if(b.one&&b.s<=120000)return '<li><span class="y">비과세</span> · 양도가액 12억원 이하</li>';if(!b.one)w.push("1세대 1주택 아님");if(b.r<10)w.push("거주 10년 미만");if(b.s>300000)w.push("양도가액 30억원 초과");return '<li>'+(w.length?'<span class="n">상향 대상 아님</span>: '+w.join(", "):'<span class="y">상향 대상</span> · 거주 10년 이상, 양도가액 30억원 이하')+'</li>'},
 ml:"양도소득세 변화 (지방소득세 포함)",note:"적용 시기가 확인되지 않아 선택한 양도 연도에 적용된다고 가정했어요."},
-{sec:"home",title:"팔 때: 다주택자 양도세 중과 한시 완화",passed:false,fin:null,
+{sec:"home",title:"팔 때: 다주택자 양도세 중과 한시 완화",passed:false,fin:null,cmte:"<b>정부안대로 통과</b>: 2027~2028년 한시 완화",
 cur:"조정대상지역 주택 양도 시 기본세율에 2주택 +20%p, 3주택 이상 +30%p 가산 (최고 65%·75%, 지방소득세 제외). 2026.5.10부터 중과 재개, 장기보유특별공제 배제",
 gov:"2년 이상 보유한 주택에 한해 가산세율을 2027년 +5%p / +10%p, 2028년 +10%p / +15%p로 낮추고 2029년부터 현행 복귀. 2026.5.10 이후 양도분에도 소급 적용",
 pc:CUR,pg:only("hv","gov"),
@@ -614,15 +614,15 @@ detail:function(P){var b=cgB(P);if(!b.reg)return '<li><span class="n">해당 없
 guide:[["중과 대상",'<ul><li>양도하는 주택이 <b>조정대상지역</b>에 있고, 양도일 현재 세대가 2주택 이상일 때만 중과돼요.</li><li>중과 대상이면 장기보유특별공제를 받을 수 없어요.</li><li>보유 2년 미만이면 단기세율(1년 미만 70%, 2년 미만 60%)과 비교해 큰 세액을 내요.</li></ul>'],
 ["중과 주택 수",'<ul><li>조합원입주권과 2021년 이후 취득한 분양권도 주택 수에 포함돼요.</li><li>일부 주택은 중과 주택 수에서 빠지는데, 세부 기준은 본회의 통과안과 시행령이 나오면 정리할게요.</li></ul>'],
 ["중과 배제",'<p>요건을 갖춘 장기임대주택, 상속주택(일정 기간), 일시적 2주택의 종전주택 등은 중과에서 빠져요. 이 시뮬레이터는 중과 배제 주택을 반영하지 않으니, 해당되면 실제 세액은 더 낮을 수 있어요.</p>']],phase:[["2027","다주택 추가 세율이 크게 낮아져요 (2주택 +5%p, 3주택 이상 +10%p)"],["2028","조금 다시 올라가요 (+10%p / +15%p)"],["2029~","원래대로 돌아가요 (+20%p / +30%p)"]],decree:{src:"소득세법 시행령 제167조의3·제167조의10",what:"중과 주택 수 산정 기준과 중과 배제 주택의 세부 요건",text:null},ml:"양도소득세 변화 (지방소득세 포함)",note:"완화 기간에도 장기보유특별공제는 배제된다고 가정했어요. 2026년 양도분 소급 적용과 중과 배제 주택은 반영하지 않았어요."},
-{sec:"home",title:"팔 때: 고령자 비수도권 이주 감면 신설",passed:false,fin:null,
+{sec:"home",title:"팔 때: 고령자 비수도권 이주 감면 신설",passed:false,fin:null,cmte:"<b>정부안에서 수정</b>: 대상을 <b>만 60세 이상</b>으로 낮추고(2027년 50%·5억원, 2028년 30%·3억원), <b>60세 미만</b>도 감면 신설(2027년 25%·2억원, 2028년 15%·1억원)",
 cur:"해당 특례 없음",
 gov:"만 65세 이상 1세대 1주택자가 5년 이상 거주한 수도권 주택을 팔고 비수도권으로 이주하면 양도세 감면: 2027년 양도 50%, 2028년 양도 30%",
 pc:CUR,pg:only("sr","gov"),
 why:"고령층의 비수도권 이주를 돕고 수도권 주택 매물을 늘리려는 취지예요.",when:"2027~2028년 양도분 (한시)",f:[],
 need:cgNeed,amt:cgAmt,
-detail:function(P){var b=cgB(P),w=[];if(!b.reg)w.push("미등기 양도");if(!b.one)w.push("1세대 1주택 아님");if(!b.sen)w.push("나이·이주 요건");if(b.r<5)w.push("거주 5년 미만");if(P.c.y=="2029")w.push("2029년 이후 양도 (특례 종료)");if(b.one&&b.s<=120000)return '<li><span class="y">비과세</span> · 감면 이전에 세금이 없어요</li>';
+detail:function(P){var b=cgB(P),w=[];if(!b.reg)w.push("미등기 양도");if(!b.one)w.push("1세대 1주택 아님");if(!b.sen)w.push("비수도권 이주 요건");if(b.r<5)w.push("거주 5년 미만");if(P.c.y=="2029")w.push("2029년 이후 양도 (특례 종료)");if(b.one&&b.s<=120000)return '<li><span class="y">비과세</span> · 감면 이전에 세금이 없어요</li>';
  var o=cgCalc(P,only("sr","gov"));return '<li>'+(w.length?'<span class="n">감면 대상 아님</span>: '+w.join(", ")+go("home"):'<span class="y">감면 대상</span> · 감면세액 '+man(o.red)+', 농어촌특별세 '+man(o.nong))+'</li>'},
-phase:[["2027","양도세를 절반(50%) 깎아줘요 (최대 5억원)"],["2028","30% 깎아줘요 (최대 3억원)"],["2029~","감면이 끝나요"]],decree:{src:"조세특례제한법 시행령",what:"이주 지역·기한 등 세부 요건",text:null},ml:"양도소득세 변화 (지방소득세·농특세 포함)",note:"감면 한도(2027년 5억원, 2028년 3억원)를 반영했어요. 감면세액의 20%를 농어촌특별세로 계산했어요 (일반적인 조특법 감면 기준이며, 이 특례에 적용되는지는 확인이 필요해요)."},
+phase:[["2027","60세 이상 50%(최대 5억원) · 60세 미만 25%(최대 2억원)"],["2028","60세 이상 30%(최대 3억원) · 60세 미만 15%(최대 1억원)"],["2029~","감면이 끝나요"]],decree:{src:"조세특례제한법 시행령",what:"이주 지역·기한 등 세부 요건",text:null},ml:"양도소득세 변화 (지방소득세·농특세 포함)",note:"재경위 통과안의 나이별 감면율·한도를 반영했어요. 60세 미만의 거주 요건은 60세 이상과 같다고(5년) 가정했어요. 감면세액의 20%를 농어촌특별세로 계산했어요 (일반적인 조특법 감면 기준이며, 이 특례에 적용되는지는 확인이 필요해요)."},
 {sec:"home",title:"갈아탈 때: 일시적 2주택 처분기한 단축",passed:false,fin:null,
 cur:"새 집을 산 날부터 3년 안에 기존 집을 팔면 양도세 비과세, 취득세 중과 배제, 종부세 1주택 특례를 받아요",
 gov:"두 집이 모두 조정대상지역이면 세 세금 모두 처분기한을 2년으로 단축 (취득세는 2026.10.1 이후 취득분, 2026.8.26 이전 계약분은 3년 유지)",
@@ -675,7 +675,7 @@ need:function(){return hNeed(H())},
 amt:function(P,i,p){var a=acq(H(),p.g);return{v:-a.tot*W,t:man(a.tot)+(a.red?" (감면 "+man(a.red)+")":"")}},
 detail:function(){var h=H(),c=acq(h,false),g=acq(h,true);return '<li>취득세율 '+(c.rate*100).toFixed(2).replace(/\.?0+$/,"")+'% · 취득세 '+man(c.tax)+' + 지방교육세 '+man(c.edu)+(c.nong?' + 농어촌특별세 '+man(c.nong):'')+'</li>'+(c.heavy?'<li><span class="n">취득세 중과</span> · '+(c.heavy*100)+'% 세율 적용 (다주택'+(h.adj?', 조정대상지역':'')+')</li>':'')+'<li>'+(h.cnt!="1"?'<span class="n">감면 대상 아님</span>: 다주택 취득이에요':!h.first?'<span class="n">감면 대상 아님</span>: 생애최초 취득이 아니에요':g.red?'<span class="y">감면 대상</span> · 현행 '+man(c.red)+' → 정부안 '+man(g.red)+(c.why?' ('+c.why+')':''):'<span class="n">감면 대상 아님</span>: '+g.why)+'</li>'},
 ml:"취득할 때 내는 세금",note:"지방교육세는 취득세의 10%, 85㎡ 초과 주택과 오피스텔은 농어촌특별세 0.2%를 더했어요. 오피스텔 취득세율은 4%로 계산했어요."},
-{sec:"home",title:"갖고 있을 때: 종부세 개편",passed:false,fin:null,
+{sec:"home",title:"갖고 있을 때: 종부세 개편",passed:false,fin:null,cmte:"<b>정부안대로 통과</b>: 1주택 기본공제 실거주 14억원·비거주 12억원. 손주 돌봄·특수학교 취학·리모델링·임대차 입주 지연 같은 부득이한 비거주 사유는 폭넓게 인정",
 cur:"1주택 기본공제 12억원·세액공제(보유기간·나이), 다주택 기본공제 9억원·3주택 이상 중과세율. 공정시장가액비율 60%",
 gov:"1주택 기본공제 실거주 14억원 / 비거주 12억원, 세액공제는 거주기간 기준으로 전환·금액 한도 신설. 다주택 기본공제 4억원 + 5억원 × 거주주택 비율. 공정시장가액비율 70% (3주택 이상·조정지역 보유자는 2028년 80%), 2028년부터 주택 수와 무관한 단일 세율표",
 pc:{g:false},pg:{g:true},
@@ -696,7 +696,7 @@ amt:function(P,i,p){if(!p.g)return{v:0,t:"과세 없음"};var c=coin(i);return{v
 pc:{g:false},pg:{g:true},
 detail:function(P,it,f,i){var c=coin(i);return '<li>취득가로 보는 금액 '+man(c.base)+' ('+c.how+')</li><li>과세 대상 이익 '+man(Math.max(c.gain-250,0))+' = 이익 '+man(c.gain)+' − 기본공제 250만원</li>'},
 ml:"2027년에 내는 코인 세금",note:"손실과 이익은 해마다 따로 봐요 (이월·통산 안 됨). 실제 취득가를 모르면 판 금액의 50%까지만 필요경비로 인정되고, 이때 부대비용은 따로 빼지 않아요."},
-{sec:"corp",title:"자기주식 처분손익 과세 제외",passed:false,fin:null,
+{sec:"corp",title:"자기주식 처분손익 과세 제외",passed:false,fin:null,cmte:"<b>적용 시기 일부 수정</b>: 2026.3.6~12.31에 시가로 처분한 분은 2027.1.1 이후 신고분부터 새 규정을 선택해 적용할 수 있어요",
 cur:"회사가 갖고 있던 자기주식을 팔아 생긴 이익은 법인세 과세, 손실은 비용으로 인정",
 gov:"처분이익·손실 모두 법인세 계산에서 빼요 (자본거래로 봄). 주식을 회사에 판 주주는 취득 목적과 관계없이 배당소득으로 과세돼요 — 종합소득세·양도소득세 (주택 외) 탭에서 계산",
 why:"자기주식을 원칙적으로 1년 안에 소각하도록 한 2026년 3월 상법 개정에 맞춰, 자기주식 거래를 자산 매매가 아닌 자본거래로 일관되게 보려는 취지예요.",when:"2027.1.1 이후 취득·처분하는 자기주식부터 (2026년까지 취득한 자기주식은 종전 규정)",
@@ -705,7 +705,7 @@ need:function(P,i){return i.amt===""?"자기주식 처분손익을 입력해 주
 pc:{g:false},pg:{g:true},
 amt:function(P,i,p){var c=kCr(),d=p.g?(i.kind=="gain"?-(+i.amt):+i.amt):0,r=kCalc(P,d,c.rd,c.inv);return{v:-r.tot*W,t:"과세표준 "+man(r.tb)+" · 법인세 "+man(r.tot)}},
 ml:"법인세 변화 (지방소득세 포함)",note:"처분손실이 있던 회사는 손실을 비용으로 못 빼게 돼 세금이 늘어요. 다른 개정은 반영하지 않은 이 항목만의 효과예요."},
-{sec:"corp",title:"조특법 · R&D·투자 세액공제 지방 우대",passed:false,fin:null,
+{sec:"corp",title:"조특법 · R&D·투자 세액공제 지방 우대",passed:false,fin:null,cmte:"<b>일부 수정</b>: 지방 우대 지역 구분을 '지방우대지수'에 따른 권역과 같게 맞춰요 (구체적인 지역은 시행령)",
 cur:"연구개발비 세액공제·통합투자세액공제는 지역과 관계없이 같은 공제율",
 gov:"기본공제율에 지역 계수를 곱해요: 수도권 ×1.0, 비수도권 광역시 등 ×1.1, 그 외 비수도권 ×1.3, 비수도권 우대지역 ×1.5",
 why:"수도권 집중을 줄이고 지방 투자를 늘리려는 취지예요. 세제 지원에 처음으로 지역별 계수를 도입했어요.",when:"2027.1.1 이후 발생하는 R&D 비용·투자분부터",
@@ -764,7 +764,7 @@ need:function(P,i){var s=readI(20);return(s.sell===""||s.buy==="")?"종합소득
 pc:{g:false},pg:{g:true},
 amt:function(P,i,p){var s=readI(20),t=p.g?0:shCg(s);return{v:-t*W,t:s.pur=="cancel"?"이익소각이라 지금도 배당소득 (양도세 없음)":p.g?"양도소득세 없음 (배당소득으로 과세)":"양도소득세 "+man(t)}},
 ml:"양도소득세 변화 (지방소득세 포함)",note:"입력은 종합소득세 탭의 '회사에 주식을 팔 때' 카드와 같이 써요. 늘어나는 배당소득세는 종합소득세 탭에서 계산되니, 두 탭을 합쳐서 보면 거래 전체의 변화예요."},
-{sec:"inh",title:"가업상속공제 전면 재설계",passed:false,fin:null,
+{sec:"inh",title:"가업상속공제 전면 재설계",passed:false,fin:null,cmte:"<b>일부 수정</b>: 필수 의료 병·의원과 박물관 운영업을 대상 업종에 추가, 일정 규모 이상 가업은 사후의무 이행 상황 공시",
 cur:"피상속인이 10년 이상 경영한 가업을 물려받으면 공제. 한도는 경영기간 10·20·30년 이상에 따라 300·400·600억원. 상속인은 상속 전 2년 이상 가업에 종사, 사후관리 5년",
 gov:"한도를 경영연수 × 20억원(최대 1,000억원)으로. 대신 요건 강화: 피상속인 경영·지분 보유 30년(20~30년은 부족한 기간만큼 사후관리 연장), 상속인 사전 종사 5년, 사후관리 10년. 가업승계 증여세 특례도 같은 방식",
 why:"오래 경영한 기업의 승계는 더 지원하고, 짧게 운영한 기업이나 사업과 관계없는 재산까지 공제받는 일은 줄이려는 취지예요.",when:"2027.7.1 이후 상속·증여분",
@@ -792,7 +792,7 @@ return{type:$("ptype").value,inc:$("pinc").value,biz:$("pbiz").value,tb:$("ptb")
 r:{hh:$("rhh").value,house:$("rhouse").checked,move:$("rmove").checked,sin:$("rsin").checked},
 k:{name:$("kpname").value.trim(),size:$("kpsize").value,tb:$("kptb").value,coef:+$("kpreg").value},
 b:{form:$("bform").value,prev:$("bprev").value,net:$("bnet").value,ind:$("bind").checked},
-c:(function(){var h=H(),a=acq(h,false);return{sell:h.sell,buy:h.buy,exp:(+$("hexp").value||0)+a.tot,y:+h.y>=2029?"2029":h.y,hold:h.hold,live:h.live,cnt:h.cnt,reg:$("hreg").value,adj:h.adj,one:h.cnt=="1"&&$("hone").checked,sen:$("hsen").checked}})()}}
+c:(function(){var h=H(),a=acq(h,false);return{sell:h.sell,buy:h.buy,exp:(+$("hexp").value||0)+a.tot,y:+h.y>=2029?"2029":h.y,hold:h.hold,live:h.live,cnt:h.cnt,reg:$("hreg").value,adj:h.adj,one:h.cnt=="1"&&$("hone").checked,sen:$("hsen").checked,age:h.age}})()}}
 function addDep(o){o=o||{};var r=document.createElement("div");r.className="dep";
 r.innerHTML='<div class="row"><label>관계<select class="d-rel"><option value="spouse">배우자</option><option value="asc">직계존속 (부모 등)</option><option value="desc">직계비속 (자녀 등)</option><option value="sib">형제자매</option></select></label><label>나이<input class="d-age" type="number" inputmode="numeric" min="0" placeholder="세"></label><label>소득 기준<select class="d-kind"><option value="inc">소득금액</option><option value="pay">총급여 (근로소득만)</option></select></label><label>연 소득 (만원)<input class="d-amt" type="number" inputmode="numeric" min="0" placeholder="0"></label></div><div class="foot"><label class="chk"><input type="checkbox" class="d-live">생계를 같이함</label><label class="chk"><input type="checkbox" class="d-dis">장애인</label><button type="button" class="del">삭제</button></div>';
 if(o.rel){r.querySelector(".d-rel").value=o.rel;r.querySelector(".d-age").value=o.age;r.querySelector(".d-kind").value=o.kind;r.querySelector(".d-amt").value=o.amt;r.querySelector(".d-live").checked=!!o.live;r.querySelector(".d-dis").checked=!!o.dis}
@@ -847,14 +847,14 @@ function showSec(s){SECS.forEach(function(x){$("sec-"+x[0]).hidden=x[0]!=s;$("st
 $("secTabs").innerHTML=SECS.map(function(x){return '<button type="button" role="tab" id="st-'+x[0]+'" aria-controls="sec-'+x[0]+'">'+x[1]+(x[0]=="sum"?'':'<small>'+ITEMS.filter(function(it){return it.sec==x[0]}).length+'</small>')+'</button>'}).join("");
 SECS.forEach(function(x){$("st-"+x[0]).onclick=function(){showSec(x[0])}});
 document.addEventListener("click",function(e){var a=e.target.closest("[data-sec]");if(a){e.preventDefault();showSec(a.dataset.sec);if(a.dataset.sub)tab(+a.dataset.sub);(a.dataset.top?$("ig-"+a.dataset.sec):$("p-"+a.dataset.sec)).scrollIntoView({behavior:"smooth"})}});
-$("banner").textContent="정부안 · 본회의 미통과 · 확정 아님 — 본회의를 통과하면 확정안이 표시돼요";
+$("banner").textContent="재경위 통과(11.30) · 본회의 의결 전 — 계산은 재경위 통과안 기준이에요";
 ITEMS.forEach(function(it,ix){
 var a=document.createElement("article");a.className="card"+(it.passed?" done":"");
 var fh=it.f.map(function(f){var id="f"+ix+f.k;if(f.t=="sel")return '<div class="fld"><label for="'+id+'">'+f.l+'</label><select id="'+id+'">'+f.o.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></div>';if(f.t=="chk")return '<label class="chk"><input type="checkbox" id="'+id+'">'+f.l+'</label>';return '<div class="fld"><label for="'+id+'">'+f.l+'</label><input id="'+id+'" type="'+(f.t=="date"?"date":"number")+'"'+(f.t=="date"?'':' inputmode="numeric" min="0" placeholder="'+f.ph+'"')+'></div>'}).join("");
 var fin=it.passed&&it.fin;
-var stat=it.law?'<span class="pill ok">이미 법에 있음</span> <span class="pill">2027.1.1 시행 예정</span>':it.passed?'<span class="pill ok">본회의 통과</span> '+(fin&&fin.changed?'<span class="pill">정부안에서 수정됨</span>':'<span class="pill ok">정부안 그대로 통과</span>'):'<span class="pill">본회의 미통과</span>';
+var stat=it.law?'<span class="pill ok">이미 법에 있음</span> <span class="pill">2027.1.1 시행 예정</span>':it.passed?'<span class="pill ok">본회의 통과</span> '+(fin&&fin.changed?'<span class="pill">정부안에서 수정됨</span>':'<span class="pill ok">정부안 그대로 통과</span>'):it.cmte?'<span class="pill">재경위 통과 · 본회의 전</span>':'<span class="pill">본회의 미통과</span>';
 var st=it.law?it.debate:it.passed?(fin&&fin.changed?"정부안과 달라진 점: "+fin.diff:"국회 심의에서 정부안이 바뀌지 않았어요."):"본회의 의결은 12월 예정이에요. 통과 후 정부안 대비 달라진 내용이 여기에 표시돼요.";
-a.innerHTML='<div class="top">'+stat+'</div><h3 class="t">'+it.title+'</h3><p class="st">'+st+'</p><div class="cmp"><div><h4>'+(it.law?"2026년까지":"현행")+'</h4><p>'+it.cur+'</p></div><div class="g"><h4>'+(it.law?"2027년부터":"정부안")+'</h4>'+(it.phase?'':'<p>'+it.gov+'</p>')+(it.phase?'<div class="ph">'+it.phase.map(function(q){return '<div class="'+(it.phaseTax?"tax":q[0]=="2027"?"now":"later")+'"><b>'+q[0]+'</b>'+q[1]+'</div>'}).join("")+'</div>':'')+'</div>'+(it.law?'<div class="f"><h4>국회 논의</h4><p>'+it.lawNote+'</p></div></div>':'<div class="f'+(fin?" on":"")+'"><h4>국회 확정안</h4><p>'+(fin?fin.text:"본회의 통과 후 표시돼요")+'</p></div></div>')+'<p class="meta">적용 시기: '+it.when+'</p>'+(it.decree?(it.decree.text?'<div class="dec done"><b>시행령 확정</b> · '+it.decree.src+'<br>'+it.decree.text+'</div>':'<div class="dec"><b>시행령 개정으로 확인 예정</b> (2027년 2월 정기 개정)<br>확인할 내용: '+it.decree.what+'<br>근거: '+it.decree.src+'</div>'):'')+'<div class="ct" role="tablist"><button type="button" role="tab" data-c="'+ix+'-0" aria-selected="true">계산하기</button>'+(it.guide?'<button type="button" role="tab" data-c="'+ix+'-1" aria-selected="false">요건 알아보기</button>':'')+'<button type="button" role="tab" data-c="'+ix+'-2" aria-selected="false">개정 취지</button></div><div class="cp" id="cp'+ix+'-0"><div class="sim">'+fh+'<div class="res" id="r'+ix+'" aria-live="polite"></div></div></div>'+(it.guide?'<div class="cp guide" id="cp'+ix+'-1" hidden><div class="gt" role="tablist">'+it.guide.map(function(g,k){return '<button type="button" role="tab" data-g="'+ix+'-'+k+'" aria-selected="'+(k?"false":"true")+'">'+g[0]+'</button>'}).join("")+'</div>'+it.guide.map(function(g,k){return '<div class="gp" id="gp'+ix+'-'+k+'"'+(k?' hidden':'')+'>'+g[1]+'</div>'}).join("")+'</div>':'')+'<div class="cp" id="cp'+ix+'-2" hidden><p class="why">'+it.why+'</p></div>';
+a.innerHTML='<div class="top">'+stat+'</div><h3 class="t">'+it.title+'</h3><p class="st">'+st+'</p><div class="cmp"><div><h4>'+(it.law?"2026년까지":"현행")+'</h4><p>'+it.cur+'</p></div><div class="g"><h4>'+(it.law?"2027년부터":"정부안")+'</h4>'+(it.phase?'':'<p>'+it.gov+'</p>')+(it.phase?'<div class="ph">'+it.phase.map(function(q){return '<div class="'+(it.phaseTax?"tax":q[0]=="2027"?"now":"later")+'"><b>'+q[0]+'</b>'+q[1]+'</div>'}).join("")+'</div>':'')+'</div>'+(it.law?'<div class="f"><h4>국회 논의</h4><p>'+it.lawNote+'</p></div></div>':'<div class="f'+(fin||it.cmte?" on":"")+'"><h4>'+(fin?"국회 확정안":it.cmte?"재경위 통과안 (11.30)":"국회 확정안")+'</h4><p>'+(fin?fin.text:it.cmte?it.cmte+'<br><small>본회의 의결 전이에요</small>':"본회의 통과 후 표시돼요")+'</p></div></div>')+'<p class="meta">적용 시기: '+it.when+'</p>'+(it.decree?(it.decree.text?'<div class="dec done"><b>시행령 확정</b> · '+it.decree.src+'<br>'+it.decree.text+'</div>':'<div class="dec"><b>시행령 개정으로 확인 예정</b> (2027년 2월 정기 개정)<br>확인할 내용: '+it.decree.what+'<br>근거: '+it.decree.src+'</div>'):'')+'<div class="ct" role="tablist"><button type="button" role="tab" data-c="'+ix+'-0" aria-selected="true">계산하기</button>'+(it.guide?'<button type="button" role="tab" data-c="'+ix+'-1" aria-selected="false">요건 알아보기</button>':'')+'<button type="button" role="tab" data-c="'+ix+'-2" aria-selected="false">개정 취지</button></div><div class="cp" id="cp'+ix+'-0"><div class="sim">'+fh+'<div class="res" id="r'+ix+'" aria-live="polite"></div></div></div>'+(it.guide?'<div class="cp guide" id="cp'+ix+'-1" hidden><div class="gt" role="tablist">'+it.guide.map(function(g,k){return '<button type="button" role="tab" data-g="'+ix+'-'+k+'" aria-selected="'+(k?"false":"true")+'">'+g[0]+'</button>'}).join("")+'</div>'+it.guide.map(function(g,k){return '<div class="gp" id="gp'+ix+'-'+k+'"'+(k?' hidden':'')+'>'+g[1]+'</div>'}).join("")+'</div>':'')+'<div class="cp" id="cp'+ix+'-2" hidden><p class="why">'+it.why+'</p></div>';
 document.querySelector("#sec-"+it.sec+" .cards").appendChild(a)});
 document.addEventListener("input",run);document.addEventListener("change",run);
 (function(){var hc=document.querySelector("#sec-home .cards");[13,14,9,5,6,7,8].forEach(function(ix){hc.appendChild($("r"+ix).closest(".card"))})})();
@@ -965,11 +965,11 @@ function qCalc(){var r=[],tot=0,once=0,T=qTb(),g=qWage()+qBiz(),sp=QA.sp,spp=qNu
  if(qWork()){
  /* 종합소득세: 기본공제 + 업무용 승용차 + 월세 (통합 계산) */
  var newDep=(sp=="pay"&&spp>500&&spp<=750)?1:0,car=qCar(),tbD=Math.max(T.tb-150*newDep,0),tbG=Math.max(tbD-car,0),calcC=prog(T.tb),calcD=prog(tbD),calcG=prog(tbG);
- var rr=qRentRate(),rcC=Math.min(Math.min(rent,1000)*rr,calcC),rcG=Math.min(Math.min(rent,1200)*rr,calcG);
+ var rr=qRentRate(),rcC=Math.min(Math.min(rent,1000)*rr,calcC),rcG=Math.min(Math.min(rent,1400)*rr,calcG);
  var dInc=((calcC-rcC)-(calcG-rcG))*1.1*W;
  if(newDep){var v=(calcC-calcD)*1.1*W;r.push({t:"부양가족 기본공제 소득요건 완화",v:v,y:"2027년부터",w:"배우자 총급여 "+fmt(spp*W)+"이 새 기준(750만원 이하)에 들어와 기본공제 1명분(150만원)이 늘어요. 과세표준 약 "+fmt(T.tb*W)+" 구간의 세율이 "+mr(T.tb)+"%라 소득세와 지방소득세를 합쳐 이만큼 줄어요."})}
  if(car){var vc=(calcD-prog(tbG))*1.1*W;r.push({t:"업무용 승용차 감가상각비 한도 조정",v:vc,y:"2027년부터",w:"1년에 비용으로 인정되는 감가상각비 한도가 800만원에서 "+(QA.ckind=="eco"?"전기·수소차는 1,000만원으로 늘어요. ":"내연기관·하이브리드는 700만원으로 줄어요. ")+"비용이 "+fmt(Math.abs(car)*W)+(car>0?" 더":" 덜")+" 인정돼 사업소득이 그만큼 "+(car>0?"줄어요.":"늘어요.")+" (5년 정액, 업무사용비율 반영)"})}
- if(rent>1000&&rr){var v2=(rcG-rcC)*1.1*W;r.push({t:"월세세액공제 한도 확대",v:v2,y:"2027년부터",w:"공제받는 월세 한도가 1,000만원에서 1,200만원으로 늘어요. 월세 "+fmt(rent*W)+" 중 "+fmt((Math.min(rent,1200)-1000)*W)+"이 더 인정되고, 공제율 "+Math.round(rr*100)+"%가 적용돼요."+(rcG+0.01<Math.min(rent,1200)*rr?" 다만 내야 할 세금보다 많이 공제받을 수는 없어서 이만큼만 줄어요.":"")})}
+ if(rent>1000&&rr){var v2=(rcG-rcC)*1.1*W;r.push({t:"월세세액공제 한도 확대",v:v2,y:"2027년부터",w:"공제받는 월세 한도가 1,000만원에서 1,400만원으로 늘어요(정부안 1,200만원에서 국회가 더 늘림). 월세 "+fmt(rent*W)+" 중 "+fmt((Math.min(rent,1400)-1000)*W)+"이 더 인정되고, 공제율 "+Math.round(rr*100)+"%가 적용돼요."+(rcG+0.01<Math.min(rent,1400)*rr?" 다만 내야 할 세금보다 많이 공제받을 수는 없어서 이만큼만 줄어요.":"")})}
  else if(rent>0&&rr)r.push({t:"월세세액공제 한도 확대",v:0,y:"2027년부터",w:"한도가 1,000만원 → 1,200만원으로 늘지만, 월세가 1,000만원 이하라 지금도 다 공제받고 있어서 변화가 없어요."});
  tot+=dInc;
  }
@@ -977,8 +977,8 @@ function qCalc(){var r=[],tot=0,once=0,T=qTb(),g=qWage()+qBiz(),sp=QA.sp,spp=qNu
  if(qHas("free")&&qNum("free")>0){var fr=qNum("free");r.push({t:"프리랜서 원천징수세율 인하 (3.3% → 2.2%)",v:0,y:"시행령 시행 후 지급분부터",w:"받을 때 미리 떼는 세금이 1년에 "+fmt(fr*.011*W)+" 줄어 손에 쥐는 돈이 늘어요. 다만 5월 종합소득세 신고 때 정산하므로 최종 세금은 같고, 그만큼 환급이 줄거나 추가 납부가 늘어요."})}
  /* 부가가치세 */
  if(qHas("vat")){var vp=qNum("vprev"),vc2=qNum("vcard"),vf=qNum("vfood");
-  if(vc2>0){var ok=vp<=100000,cc=ok?Math.min(vc2*.013,1000):0,cg=ok?Math.min(vc2*.012,500):0,dv=(cg-cc)*W;
-   r.push({t:"신용카드 매출 세액공제 축소",v:dv,y:"2027년 카드 매출분부터",w:ok?"공제율이 1.3% → 1.2%, 1년 한도가 1,000만원 → 500만원으로 줄어요. 카드 매출 "+fmt(vc2*W)+" 기준으로 공제가 "+fmt(cc*W)+"에서 "+fmt(cg*W)+"으로 바뀌어요. 소비자를 상대하는 업종(소매·음식·숙박 등)이라고 가정했어요.":"작년 매출이 10억원을 넘어 지금도 정부안도 공제 대상이 아니에요."});tot+=dv}
+  if(vc2>0){var ok=vp<=100000,cc=ok?Math.min(vc2*.013,1000):0,cg=cc,dv=0;
+   r.push({t:"신용카드 매출 세액공제 1년 연장",v:dv,y:"2027년 카드 매출분",w:ok?"정부안은 공제율 1.2%·한도 500만원으로 줄이는 것이었지만, 국회 재경위에서 지금처럼 1.3%·연 1,000만원을 1년 더 유지하기로 했어요. 그래서 올해와 같은 "+fmt(cc*W)+"을 공제받아요.":"작년 매출이 10억원을 넘어 공제 대상이 아니에요."});tot+=dv}
   if(vf>0){var rate=vp<=40000?9/109:8/108,d9=vf*9/109,d8=vf*8/108;r.push({t:"음식점 의제매입세액공제 우대 연장",v:0,y:"2027~2028년",w:vp<=40000?"연 매출 4억원 이하 음식점의 우대 공제율(9/109)이 2028년까지 연장돼 올해와 같은 "+fmt(d9*W)+"을 공제받아요. 연장이 안 되면 8/108로 내려가 "+fmt((d9-d8)*W)+"이 줄어들 뻔했어요.":"연 매출 4억원을 넘어 우대 공제율 대상이 아니라 변화가 없어요."})}}
  /* 종부세 (2027년분) */
  if(QA.house&&QA.house!="0"&&qNum("pub")>0){var lv=qNum("live"),h={kind:"house",pub:String(qNum("pub")),cnt:QA.house=="1"?"1":"2",other:"0",adj:false,res:lv>0,age:"45",hold:String(lv),live:String(lv),y:"2027"};

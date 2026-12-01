@@ -57,6 +57,11 @@ const CASES=[
  ['가업상속공제 정부안: 상속인 종사 3년이면 공제 불가','gaCalc({biz:"500000",oth:"200000",yrs:"25",heir:"3"},true).ok?1:0',0,0],
  ['비사업용 토지: 5억 양도·2억 취득·8년 (현행 지방소득세 +1%p)','landCalc({sell:"50000",buy:"20000",hold:"8"},false).tax',10980.2,0.01],
  ['비사업용 토지: 같은 토지 정부안 (+2%p)','landCalc({sell:"50000",buy:"20000",hold:"8"},true).tax',11229.7,0.01],
+ ['재경위(11.30) 월세: 근로+사업, 월세 1,400만 → 한도 확대분 400만×15%×1.1','(QA={type:"both",inc:"5000",bizInc:"1000",sp:"no",deps:"0",rent:"1400",house:"0"},Math.round(qCalc().tot))',660000,1],
+ ['재경위(11.30) 신용카드: 현행 1.3%·1,000만원 1년 연장 → 올해와 차이 0','(QA={type:"biz",bizInc:"3000",sp:"no",deps:"0",house:"0",topics:["vat"],vcard:"30000",vprev:"30000"},qCalc().items.filter(function(x){return x.t.indexOf("신용카드")==0}).map(function(x){return x.v}).reduce(function(a,b){return a+b},0))',0,0],
+ ['재경위(11.30) 고령자 감면: 60세 이상·2027년 양도 → 50%','(function(){var o=cgCalc(CP({y:"2027",live:"6",sen:true,age:65}),GOV,"2027");return o.red/o.calc})()',0.5,0.0001],
+ ['재경위(11.30) 고령자 감면: 60세 미만·2027년 양도 → 25% (신설)','(function(){var o=cgCalc(CP({y:"2027",live:"6",sen:true,age:45}),GOV,"2027");return o.red/o.calc})()',0.25,0.0001],
+ ['재경위(11.30) 고령자 감면: 60세 미만·2028년 양도 → 15% (신설)','(function(){var o=cgCalc(CP({y:"2028",live:"6",sen:true,age:45}),GOV,"2028");return o.red/o.calc})()',0.15,0.0001],
 ];
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.resolve(__dirname,'../index.html'));
