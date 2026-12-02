@@ -59,6 +59,7 @@ const CASES=[
  ['비사업용 토지: 같은 토지 정부안 (+2%p)','landCalc({sell:"50000",buy:"20000",hold:"8"},true).tax',11229.7,0.01],
  ['재경위(11.30) 월세: 근로+사업, 월세 1,400만 → 한도 확대분 400만×15%×1.1','(QA={type:"both",inc:"5000",bizInc:"1000",sp:"no",deps:"0",rent:"1400",house:"0"},Math.round(qCalc().tot))',660000,1],
  ['재경위 통과안만 표시: 카드에 \'정부안\' 글자가 없고 부가가치세 탭이 빠짐','(document.body.innerText.indexOf("정부안")<0&&!document.getElementById("st-vat")&&document.querySelectorAll(".cmp.two").length>0)?1:0',1,0],
+ ['본회의(12.2): 법률 항목 17건 확정 표시, 시행령 사항·지방세는 개정안으로 구분','([].filter.call(document.querySelectorAll(".card .pill.ok"),function(x){return x.textContent.indexOf("본회의")>=0}).length*100+document.querySelectorAll("[data-fin]").length)',1717,0],
  ['재경위(11.30) 고령자 감면: 60세 이상·2027년 양도 → 50%','(function(){var o=cgCalc(CP({y:"2027",live:"6",sen:true,age:65}),GOV,"2027");return o.red/o.calc})()',0.5,0.0001],
  ['재경위(11.30) 고령자 감면: 60세 미만·2027년 양도 → 25% (신설)','(function(){var o=cgCalc(CP({y:"2027",live:"6",sen:true,age:45}),GOV,"2027");return o.red/o.calc})()',0.25,0.0001],
  ['재경위(11.30) 고령자 감면: 60세 미만·2028년 양도 → 15% (신설)','(function(){var o=cgCalc(CP({y:"2028",live:"6",sen:true,age:45}),GOV,"2028");return o.red/o.calc})()',0.15,0.0001],
