@@ -59,7 +59,7 @@ const CASES=[
  ['비사업용 토지: 같은 토지 정부안 (+2%p)','landCalc({sell:"50000",buy:"20000",hold:"8"},true).tax',11229.7,0.01],
  ['재경위(11.30) 월세: 근로+사업, 월세 1,400만 → 한도 확대분 400만×15%×1.1','(QA={type:"both",inc:"5000",bizInc:"1000",sp:"no",deps:"0",rent:"1400",house:"0"},Math.round(qCalc().tot))',660000,1],
  ['재경위 통과안만 표시: 카드에 \'정부안\' 글자가 없고 부가가치세 탭이 빠짐','(document.body.innerText.indexOf("정부안")<0&&!document.getElementById("st-vat")&&document.querySelectorAll(".cmp.two").length>0)?1:0',1,0],
- ['본회의(12.2): 법률 항목 17건 확정 표시, 시행령 사항·지방세는 개정안으로 구분','([].filter.call(document.querySelectorAll(".card .pill.ok"),function(x){return x.textContent.indexOf("본회의")>=0}).length*100+document.querySelectorAll("[data-fin]").length)',1818,0],
+ ['본회의(12.2): 법률 항목 17건 확정 표시, 시행령 사항·지방세는 개정안으로 구분','([].filter.call(document.querySelectorAll(".card .pill.ok"),function(x){return x.textContent=="확정"}).length*100+document.querySelectorAll("[data-fin]").length)',1818,0],
  ['본회의(12.2) 종부세: 단독 1주택 공시가 13억·비거주 → 14억 이하라 개정 후 종부세 0','Math.round(comp({cnt:"1",pub:"130000",age:"50",y:"2028",hold:"10",live:"0",res:false},2028,true).tot)',0,0],
  ['본회의(12.2) 종부세: 공시가 16억·비거주 → 12억 공제 그대로 (세금 있음)','(comp({cnt:"1",pub:"160000",age:"50",y:"2028",hold:"10",live:"0",res:false},2028,true).tot>0?1:0)',1,0],
  ['재경위(11.30) 고령자 감면: 60세 이상·2027년 양도 → 50%','(function(){var o=cgCalc(CP({y:"2027",live:"6",sen:true,age:65}),GOV,"2027");return o.red/o.calc})()',0.5,0.0001],
