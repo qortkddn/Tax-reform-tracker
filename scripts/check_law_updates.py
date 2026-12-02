@@ -9,7 +9,8 @@ import json, os, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree 
 # 공공데이터포털은 해외 서버(GitHub Actions)의 접속을 받지 않아요. 국내에서 실행하거나, apis.data.go.kr을 허용한 Claude 작업 환경에서 실행해요 (https로 확인됨).
 ENDS = ["https://apis.data.go.kr/1170000/law/lawSearchList.do", "http://apis.data.go.kr/1170000/law/lawSearchList.do"]
 LAWS = ["소득세법", "소득세법 시행령", "법인세법", "법인세법 시행령", "조세특례제한법", "조세특례제한법 시행령",
-        "부가가치세법", "종합부동산세법", "지방세법", "지방세특례제한법"]
+        "부가가치세법", "종합부동산세법", "종합부동산세법 시행령", "상속세 및 증여세법", "상속세 및 증여세법 시행령",
+        "지방세법", "지방세특례제한법"]
 KEEP = ["법령명한글", "법령ID", "법령일련번호", "공포일자", "공포번호", "시행일자", "제개정구분명", "현행연혁코드"]
 META = "data/law_meta.json"
 
