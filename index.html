@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 세법 개정 시뮬레이터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@600;700;900&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f7f8fa;--card:#ffffff;--ink:#1f2933;--sub:#6b7280;--line:#e5e7eb;--warn:#1d4ed8;--warnbg:#eff6ff;--warnline:#93c5fd;--ok:#15803d;--okbg:#f0fdf4;--bad:#dc2626;--acc:#2563eb;--accbg:#eff6ff}
+:root{color-scheme:light;--bg:#f3f4f1;--card:#ffffff;--ink:#13233a;--sub:#5b6573;--line:#d8dcd6;--warn:#1f3a68;--warnbg:#eaeef5;--warnline:#9fb0cc;--ok:#1f7a3f;--okbg:#ecf5ee;--bad:#b3261e;--acc:#0b5d4b;--accbg:#e6efeb;--serif:"Noto Serif KR","Nanum Myeongjo",serif}
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:110px}
@@ -213,6 +213,36 @@ details.calc>summary::after,details.hint>summary::after,details.src>summary::aft
 details[open]>summary::after{content:" ▴"}
 details.hint{font-size:13px;color:var(--sub,#6b7280);margin:6px 0}
 details.hint>summary::before{content:"? ";}
+
+/* ===== 회계법인 리포트풍 디자인 (v6) ===== */
+.banner{background:var(--ink);color:#fff;border-bottom:none;letter-spacing:.02em}
+body::before{background:var(--ink)}
+.sec button[aria-selected="true"]{border-bottom-color:var(--ink)}
+h1,h2,h3,.sumh,h3.t{font-family:var(--serif);letter-spacing:-.01em}
+h1{font-size:29px;font-weight:900;line-height:1.25;padding-bottom:12px;border-bottom:3px double var(--ink);margin-bottom:12px}
+.brand b,.kicker b{color:var(--acc)}
+.panel,.integ,.card,.cta,.sum button,.cmp>div,.dep,details.guide,.cp.guide{border-radius:3px}
+.qk{border:1px solid var(--ink);border-top:5px solid var(--acc);border-radius:3px}
+.qk .qch button,.qk .qgo,.qk .qback,.qk .qsec,.cta button{border-radius:3px}
+.qk .qgo{background:var(--ink)}
+.qk .qgo:hover:not(:disabled),.cta button:hover{background:var(--acc);border-color:var(--acc)}
+.cta button{background:var(--ink);border-color:var(--ink)}
+.cta{border-top:3px solid var(--ink)}
+.sum button{border:none;border-top:2px solid var(--ink);background:var(--card);padding:10px 12px 12px}
+.sum b,.main strong,.qk .qtot strong,.qk .qin input{font-family:var(--serif);font-weight:700}
+.sum b{font-size:19px}
+.main{border-top:1px solid var(--ink)}
+.yr tr.tot td{border-top:3px double var(--ink)}
+.yr th{border-bottom:1px solid var(--ink)}
+.integ{border:1px solid var(--ink);border-left:5px solid var(--acc)}
+.card{border-left-color:var(--warn)}
+.pill{border-radius:3px}
+.chips button{border-radius:3px}
+.chips button[aria-current="true"]{background:var(--ink);border-color:var(--ink)}
+.y27{border-radius:3px}
+footer .brand b{font-family:var(--serif)}
+input[type=number],input[type=date],select{border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
