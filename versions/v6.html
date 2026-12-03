@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 세법 개정 시뮬레이터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@600;700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f3f4f1;--card:#ffffff;--ink:#13233a;--sub:#5b6573;--line:#d8dcd6;--warn:#1f3a68;--warnbg:#eaeef5;--warnline:#9fb0cc;--ok:#1f7a3f;--okbg:#ecf5ee;--bad:#b3261e;--acc:#0b5d4b;--accbg:#e6efeb;--serif:"Noto Serif KR","Nanum Myeongjo",serif}
+:root{color-scheme:light;--bg:#f2f4f6;--card:#ffffff;--ink:#191f28;--sub:#6b7684;--line:#e5e8eb;--warn:#6d4aff;--warnbg:#f1edff;--warnline:#c9bcff;--ok:#0fa57a;--okbg:#e6f8f1;--bad:#f04452;--acc:#6d4aff;--accbg:#f1edff}
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:110px}
@@ -214,34 +215,59 @@ details[open]>summary::after{content:" ▴"}
 details.hint{font-size:13px;color:var(--sub,#6b7280);margin:6px 0}
 details.hint>summary::before{content:"? ";}
 
-/* ===== 회계법인 리포트풍 디자인 (v6) ===== */
-.banner{background:var(--ink);color:#fff;border-bottom:none;letter-spacing:.02em}
-body::before{background:var(--ink)}
-.sec button[aria-selected="true"]{border-bottom-color:var(--ink)}
-h1,h2,h3,.sumh,h3.t{font-family:var(--serif);letter-spacing:-.01em}
-h1{font-size:29px;font-weight:900;line-height:1.25;padding-bottom:12px;border-bottom:3px double var(--ink);margin-bottom:12px}
-.brand b,.kicker b{color:var(--acc)}
-.panel,.integ,.card,.cta,.sum button,.cmp>div,.dep,details.guide,.cp.guide{border-radius:3px}
-.qk{border:1px solid var(--ink);border-top:5px solid var(--acc);border-radius:3px}
-.qk .qch button,.qk .qgo,.qk .qback,.qk .qsec,.cta button{border-radius:3px}
-.qk .qgo{background:var(--ink)}
-.qk .qgo:hover:not(:disabled),.cta button:hover{background:var(--acc);border-color:var(--acc)}
-.cta button{background:var(--ink);border-color:var(--ink)}
-.cta{border-top:3px solid var(--ink)}
-.sum button{border:none;border-top:2px solid var(--ink);background:var(--card);padding:10px 12px 12px}
-.sum b,.main strong,.qk .qtot strong,.qk .qin input{font-family:var(--serif);font-weight:700}
-.sum b{font-size:19px}
-.main{border-top:1px solid var(--ink)}
-.yr tr.tot td{border-top:3px double var(--ink)}
-.yr th{border-bottom:1px solid var(--ink)}
-.integ{border:1px solid var(--ink);border-left:5px solid var(--acc)}
-.card{border-left-color:var(--warn)}
-.pill{border-radius:3px}
-.chips button{border-radius:3px}
-.chips button[aria-current="true"]{background:var(--ink);border-color:var(--ink)}
-.y27{border-radius:3px}
-footer .brand b{font-family:var(--serif)}
-input[type=number],input[type=date],select{border-radius:3px}
+/* ===== 핀테크 앱풍 디자인 (v6) ===== */
+body{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em}
+button,input,select{font-family:inherit}
+body::before{background:var(--card)}
+.banner{background:var(--card);color:var(--acc);border-bottom:none;font-size:12.5px;font-weight:700;padding:8px 16px 2px}
+.banner::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin:0 6px 2px 0;vertical-align:middle}
+.sec{border-bottom:none;box-shadow:0 1px 0 var(--line)}
+.sec div{gap:6px;padding:8px 12px 10px}
+.sec button{flex:0 0 auto;border:none;border-radius:99px;padding:8px 14px;background:var(--bg);font-size:14px;font-weight:600}
+.sec button[aria-selected="true"]{background:var(--ink);color:#fff;font-weight:700}
+.sec button[aria-selected="true"] small{color:rgba(255,255,255,.65)}
+.kicker{font-size:13px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.035em}
+h2,h3,.sumh{letter-spacing:-.03em}
+.sumh{font-size:20px;font-weight:800;margin-top:8px}
+.qk{border:none;border-radius:24px;padding:24px 20px}
+.qk h2{font-size:22px;font-weight:800}
+.qk .qgo{border-radius:16px;padding:16px;font-size:17px}
+.qk .qch button{border-radius:14px;border:none;background:var(--bg)}
+.qk .qch button[aria-pressed="true"]{background:var(--accbg);box-shadow:inset 0 0 0 2px var(--acc)}
+.qk .qsec{border-radius:14px;border:none;background:var(--accbg)}
+.qk .qbar{height:6px}
+.qk .qitem{border-top-color:var(--bg)}
+.sum{gap:8px}
+.sum button{border:none;border-radius:18px;padding:16px 16px 18px}
+.sum small{font-size:13px;font-weight:500}
+.sum b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.panel,.card,.cta{border:none;border-radius:22px;padding:22px 18px}
+.integ{border:none;border-radius:22px;box-shadow:inset 0 0 0 2px var(--acc)}
+.card{border-left:none}
+.panel h2,.integ h2{font-size:19px;font-weight:800}
+h3.t{font-size:20px;font-weight:800}
+.cta{border-top:none}
+.cta h2{font-weight:800}
+.cta button{border-radius:14px;padding:13px 20px}
+button{border-radius:12px}
+.btns button{border:none;padding:11px 16px}
+input[type=number],input[type=date],select{border:none;border-radius:12px;padding:12px 14px;background:var(--bg)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:0}
+.pill{border:none;border-radius:99px;padding:4px 10px;font-weight:700}
+.chips button{border:none;background:var(--bg)}
+.chips button[aria-current="true"]{background:var(--ink);color:#fff}
+.cnav .arr{border:none;border-radius:50%;background:var(--card)}
+.cmp>div{border:none;border-radius:14px;background:var(--bg)}
+.cmp .g{background:var(--accbg)}
+.cmp .f{border:1px dashed var(--line);background:none}
+.cmp .f.on{border:none;background:var(--okbg)}
+.res,.dec,.gp .ex{border-radius:14px}
+.ct{border-radius:14px}.ct button{border-radius:10px}
+.dep,details.guide,.cp.guide{border-radius:14px}
+.y27{border-radius:99px}
+.main strong{font-size:24px}
+@media (max-width:420px){.sum b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
