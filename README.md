@@ -69,8 +69,8 @@ GitHub Pages를 켜면 링크 하나로 공유할 수 있습니다 (Settings →
 ## 폴더 구조
 
 ```
-index.html        최신 버전 (v5)
-versions/         v1~v5 단계별 버전
+index.html        최신 버전 (v6)
+versions/         v1~v6 단계별 버전
 docs/JOURNAL.md   프로젝트 일지 (시간순)
 ```
 
