@@ -279,6 +279,19 @@ button{border-radius:12px}
 .cmp>div,.res,.dec,.dep,details.guide,.cp.guide{border-radius:12px}
 .y27{border-radius:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 줄바꿈 규칙: 금액은 한 줄, 글은 단어 단위로 ===== */
+body{word-break:keep-all;overflow-wrap:break-word}
+.main strong,.sum b,.qk .qitem .qv,.qk .qtot strong,.unit,.pill,.y27{white-space:nowrap}
+.yr td+td,.yr th+th{white-space:nowrap}
+.main{flex-wrap:wrap;row-gap:4px}
+.main>span:first-child{flex:1 1 9em;min-width:0}
+.main strong{font-size:clamp(19px,6vw,24px)}
+.main>.amt,.main>strong{margin-left:auto;flex:none}
+.sum button{grid-template-columns:minmax(0,1fr) auto 14px}
+.sum b{font-size:clamp(15px,4.4vw,17px)}
+.yr{font-size:clamp(12px,3.4vw,13.5px)}
+.yr th:first-child,.yr td:first-child{white-space:normal}
 </style>
 </head>
 <body>
