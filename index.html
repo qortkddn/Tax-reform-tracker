@@ -226,7 +226,7 @@ details.calc{margin-top:10px;font-size:13.5px}
 details.calc>summary,details.hint>summary,details.src>summary{cursor:pointer;color:var(--sub,#6b7280);font-size:13px;font-weight:600;list-style:none;padding:6px 0}
 details.calc>summary::-webkit-details-marker,details.hint>summary::-webkit-details-marker,details.src>summary::-webkit-details-marker{display:none}
 details.calc>summary::after,details.hint>summary::after,details.src>summary::after{content:" ▾"}
-details[open]>summary::after{content:" ▴"}
+details.calc[open]>summary::after,details.hint[open]>summary::after,details.src[open]>summary::after{content:" ▴"}
 details.hint{font-size:13px;color:var(--sub,#6b7280);margin:6px 0}
 details.hint>summary::before{content:"? ";}
 
@@ -307,6 +307,15 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .sum b{font-size:clamp(15px,4.4vw,17px)}
 .yr{font-size:clamp(12px,3.4vw,13.5px)}
 .yr th:first-child,.yr td:first-child{white-space:normal}
+.wonh{margin:4px 2px 0;font-size:13.5px;font-weight:600;color:var(--acc);white-space:nowrap}
+.wonh[hidden]{display:none}
+.qk details.qitem>summary{list-style:none;cursor:pointer}
+.qk details.qitem>summary::-webkit-details-marker{display:none}
+.qk .qitem .qt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.qk details.qitem .qv::after{content:" ›";display:inline-block;color:var(--sub);font-weight:600;transition:transform .15s}
+.qk details.qitem[open] .qv::after{transform:rotate(90deg)}
+.qk details.qitem>p{margin:10px 0 2px;padding:12px 14px;background:var(--bg);border-radius:12px}
+.qk .qtap{font-size:13px;color:var(--sub);margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1011,8 +1020,9 @@ var QS=[
  {k:"spPay",q:"배우자의 작년 총급여는 얼마였나요?",sub:"세전 연봉이에요. 아르바이트도 포함해요.",t:"num",u:"만원",ph:"700",when:function(){return qWork()&&QA.sp=="pay"}},
  {k:"deps",q:"함께 사는 자녀(만 20세 이하)와 부모님(만 60세 이상)은 몇 명인가요?",sub:"소득이 없는 가족만 세어 주세요. 없으면 0이에요.",t:"num",u:"명",ph:"0",when:qWork},
  {k:"house",q:"집이 있나요?",t:"ch",o:[["0","없어요"],["1","1채 있어요"],["2","2채 이상 있어요"]]},
- {k:"pub",q:"가진 집의 공시가격은 모두 합쳐 얼마인가요?",sub:"부동산 공시가격 알리미에서 확인할 수 있어요. 대략이면 충분해요.",t:"num",u:"만원",ph:"150,000",when:function(){return QA.house!="0"},
-  extra:[{k:"live",l:"그 집에 실제로 산 기간 (6월 1일 기준, 주민등록 전입일부터 · 1년 미만 버림, 7년 6개월 → 7년)",u:"년",ph:"6"}]},
+ {k:"hcnt",q:"모두 몇 채인가요?",sub:"같이 사는 가족(세대) 전체 기준이에요. 종부세 세율과 양도세 중과가 2채와 3채 이상에서 달라져요.",t:"ch",o:[["2","2채"],["3","3채 이상"]],when:function(){return QA.house=="2"}},
+ {k:"pub",q:function(){return QA.house=="1"?"가진 집의 공시가격은 얼마인가요?":"가진 집들의 공시가격을 모두 더하면 얼마인가요?"},sub:function(){return QA.house=="1"?"부동산 공시가격 알리미에서 확인할 수 있어요. 대략이면 충분해요.":"집이 여러 채면 종부세는 공시가격을 모두 더해서 매겨요. 각 집을 몇 년 갖고 있었는지는 종부세와 상관없어요."},t:"num",u:"만원",ph:"150,000",when:function(){return QA.house!="0"},
+  extra:[{k:"live",when:function(){return QA.house=="1"},l:"그 집에 실제로 산 기간 (6월 1일 기준, 주민등록 전입일부터 · 1년 미만 버림, 7년 6개월 → 7년)",u:"년",ph:"6"}]},
  {k:"rent",q:"월세를 내고 있나요? 1년 치 월세를 알려 주세요.",sub:"안 내면 0이에요. 월세세액공제는 집이 없는 세대만 받을 수 있어서, 집이 없는 세대의 세대주라고 가정해요.",t:"num",u:"만원",ph:"0",when:function(){return qWork()&&QA.house=="0"}},
  {k:"topics",q:"이 중에 해당하는 게 있나요?",sub:"있는 것만 모두 골라 주세요. 없으면 그냥 '다음'을 누르면 돼요.",t:"multi",o:function(){var o=[];
    if(QA.house&&QA.house!="0")o.push(["sellHouse","가진 집을 팔 계획이 있어요 (양도소득세)"]);
@@ -1021,9 +1031,9 @@ var QS=[
    o.push(["corp","내가 가진 법인이 있어요 (법인세)"]);o.push(["stock","내 주식을 그 회사에 팔 계획이 있어요 (자기주식)"]);
    o.push(["land","사업에 쓰지 않는 땅을 팔 계획이 있어요"]);o.push(["inherit","가업(회사)을 자녀에게 물려줄 계획이 있어요 (상속세)"]);return o}},
  /* 집을 팔 때 */
- {k:"hsell",q:"집을 얼마에 팔 것 같나요?",sub:"공시가격이 아니라 실제로 팔 가격이에요.",t:"num",u:"만원",ph:"200,000",when:function(){return qHas("sellHouse")},extra:[{k:"hbuy",l:"그 집을 산 가격 (취득세·중개수수료 등 경비 포함)",u:"만원",ph:"90,000"}]},
+ {k:"hsell",q:function(){return QA.house=="1"?"집을 얼마에 팔 것 같나요?":"여러 채 중 팔 집 한 채는 얼마에 팔 것 같나요?"},sub:function(){return QA.house=="1"?"공시가격이 아니라 실제로 팔 가격이에요.":"양도세는 판 집마다 따로 계산해요. 먼저 팔 집 하나를 기준으로 답해 주세요(공시가격이 아니라 실제로 팔 가격)."},t:"num",u:"만원",ph:"200,000",when:function(){return qHas("sellHouse")},extra:[{k:"hbuy",l:"그 집을 산 가격 (취득세·중개수수료 등 경비 포함)",u:"만원",ph:"90,000"}]},
  {k:"hy",q:"언제 팔 계획인가요?",sub:"양도세는 파는 해에 따라 단계적으로 바뀌어요.",t:"ch",o:[["2027","2027년"],["2028","2028년"],["2029","2029년 이후"]],when:function(){return qHas("sellHouse")}},
- {k:"hhold",q:"팔 때까지 그 집을 몇 년 갖고 있게 되나요?",sub:"보유기간은 산 날(잔금일과 등기접수일 중 빠른 날)부터 판 날까지예요. 첫날은 세지 않아서(초일불산입) 2020.3.10에 사서 2027.3.10에 팔면 꼭 7년이에요. 1년이 안 되는 기간은 버리고 적어 주세요 (7년 6개월 → 7년). 그중 실제로 산 기간(주민등록 전입일~전출일)도 같은 방식으로 알려 주세요.",t:"num",u:"년",ph:"12",when:function(){return qHas("sellHouse")},extra:[{k:"hlive",l:"팔 때까지 실제로 산 기간 (1년 미만 버림)",u:"년",ph:"6"}]},
+ {k:"hhold",q:function(){return QA.house=="1"?"팔 때까지 그 집을 몇 년 갖고 있게 되나요?":"팔 집은 팔 때까지 몇 년 갖고 있게 되나요?"},sub:function(){return (QA.house=="1"?"":"다른 집을 얼마나 갖고 있었는지는 이 집 양도세와 상관없어요. ")+"보유기간은 산 날(잔금일과 등기접수일 중 빠른 날)부터 판 날까지예요. 첫날은 세지 않아서(초일불산입) 2020.3.10에 사서 2027.3.10에 팔면 꼭 7년이에요. 1년이 안 되는 기간은 버리고 적어 주세요 (7년 6개월 → 7년). 그중 실제로 산 기간(주민등록 전입일~전출일)도 같은 방식으로 알려 주세요."},t:"num",u:"년",ph:"12",when:function(){return qHas("sellHouse")},extra:[{k:"hlive",l:"팔 때까지 실제로 산 기간 (1년 미만 버림)",u:"년",ph:"6"}]},
  {k:"hadj",q:"그 집이 조정대상지역에 있나요?",sub:"다주택자는 조정대상지역이면 양도세가 무거워져요(중과).",t:"ch",o:[["n","아니요"],["y","네"]],when:function(){return qHas("sellHouse")&&QA.house=="2"}},
  /* 집을 살 때 */
  {k:"bkind",q:"어떤 집을 살 계획인가요?",t:"ch",o:[["house","아파트·주택"],["oft","주거용 오피스텔"]],when:function(){return qHas("buyHouse")}},
@@ -1055,6 +1065,8 @@ var QS=[
  {k:"gbiz",q:"물려줄 회사(가업)의 가치는 얼마인가요?",sub:"회사 주식과 사업용 자산이에요. 그 밖의 상속재산도 알려 주세요.",t:"num",u:"만원",ph:"7,000,000",when:function(){return qHas("inherit")},extra:[{k:"goth",l:"그 밖의 상속재산",u:"만원",ph:"300,000"}]},
  {k:"gyrs",q:"부모님(피상속인)이 그 회사를 몇 년 경영했나요?",sub:"상속이 시작되는 날(사망일) 기준으로 세요. 1년이 안 되는 기간은 버리고 적어 주세요 (7년 6개월 → 7년). 자녀(상속인)가 상속 전에 그 회사에서 일한 기간도 알려 주세요.",t:"num",u:"년",ph:"32",when:function(){return qHas("inherit")},extra:[{k:"gheir",l:"자녀가 상속 전에 회사에서 일한 기간 (1년 미만 버림)",u:"년",ph:"6"}]},
 ];
+/* 세대 주택 수: 1 / 2 / 3(3채 이상) */
+function qCnt(){return QA.house=="1"?"1":QA.hcnt=="3"?"3":"2"}
 function qList(){return QS.filter(function(q){return !q.when||q.when()})}
 function qv(v){return typeof v=="function"?v():v}
 function qNum(k){return +(String(QA[k]||"0").replace(/,/g,""))||0}
@@ -1089,11 +1101,11 @@ function qCalc(){var r=[],tot=0,once=0,T=qTb(),g=qWage()+qBiz(),sp=QA.sp,spp=qNu
    r.push({t:"신용카드 매출 세액공제 1년 연장",v:dv,y:"2027년 카드 매출분",w:ok?"개정안은 공제율 1.2%·한도 500만원으로 줄이는 것이었지만, 국회 재경위에서 지금처럼 1.3%·연 1,000만원을 1년 더 유지하기로 했어요. 그래서 올해와 같은 "+fmt(cc*W)+"을 공제받아요.":"작년 매출이 10억원을 넘어 공제 대상이 아니에요."});tot+=dv}
   if(vf>0){var rate=vp<=40000?9/109:8/108,d9=vf*9/109,d8=vf*8/108;r.push({t:"음식점 의제매입세액공제 우대 연장",v:0,y:"2027~2028년",w:vp<=40000?"연 매출 4억원 이하 음식점의 우대 공제율(9/109)이 2028년까지 연장돼 올해와 같은 "+fmt(d9*W)+"을 공제받아요. 연장이 안 되면 8/108로 내려가 "+fmt((d9-d8)*W)+"이 줄어들 뻔했어요.":"연 매출 4억원을 넘어 우대 공제율 대상이 아니라 변화가 없어요."})}}
  /* 종부세 (2027년분) */
- if(QA.house&&QA.house!="0"&&qNum("pub")>0){var lv=qNum("live"),h={kind:"house",pub:String(qNum("pub")),cnt:QA.house=="1"?"1":"2",other:"0",adj:false,res:lv>0,age:"45",hold:String(lv),live:String(lv),y:"2027"};
+ if(QA.house&&QA.house!="0"&&qNum("pub")>0){var lv=QA.house=="1"?qNum("live"):0,h={kind:"house",pub:String(qNum("pub")),cnt:qCnt(),other:"0",adj:false,res:lv>0,age:"45",hold:String(lv),live:String(lv),y:"2027"};
   var cc3=comp(h,2027,false).tot,cg3=comp(h,2027,true).tot,dc=(cc3-cg3)*W;
   r.push({t:QA.house=="1"?"종합부동산세 개편 (1주택)":"종합부동산세 개편 (다주택)",v:dc,y:"2027년분부터",w:QA.house=="1"?(cc3<0.5&&cg3<0.5?"공시가격이 기본공제 이하라 지금도 개정안도 종부세가 없어요.":"실거주면 기본공제가 12억원 → 14억원으로 늘지만, 과세 기준 비율(60% → 70%)과 세율이 오르고 세액공제가 보유기간에서 거주기간 기준으로 바뀌어요. 이 영향을 모두 합친 결과예요."):"다주택은 기본공제가 9억원에서 4억원(+실거주 비율만큼 최대 5억원)으로 바뀌고 과세 기준 비율이 오르면서 세금이 크게 늘 수 있어요. 실제 주택별 상황은 '내 집 한 채'에서 자세히 볼 수 있어요."});tot+=dc}
  /* 집을 팔 때: 양도소득세 */
- if(qHas("sellHouse")&&qNum("hsell")>0){var Y=QA.hy||"2029",one=QA.house=="1",P={c:{sell:String(qNum("hsell")),buy:String(qNum("hbuy")),exp:"0",y:Y,hold:String(qNum("hhold")),live:String(qNum("hlive")),cnt:one?"1":"2",reg:"y",adj:QA.hadj=="y",one:one,sen:false}};
+ if(qHas("sellHouse")&&qNum("hsell")>0){var Y=QA.hy||"2029",one=QA.house=="1",P={c:{sell:String(qNum("hsell")),buy:String(qNum("hbuy")),exp:"0",y:Y,hold:String(qNum("hhold")),live:String(qNum("hlive")),cnt:qCnt(),reg:"y",adj:QA.hadj=="y",one:one,sen:false}};
   var sc=cgCalc(P,CUR,Y),sg=cgCalc(P,GOV,Y),ds=(sc.tax-sg.tax)*W,yl=Y=="2029"?"2029년 이후":Y+"년";
   r.push({t:"집을 팔 때 양도소득세 ("+yl+" 양도)",v:ds,y:yl+" 양도분",w:sc.exempt?"1세대 1주택이고 12억원 이하라 지금도 개정안도 비과세예요.":
    (one?"1주택은 장기보유특별공제가 '보유 4% + 거주 4%'에서 "+(Y=="2027"?"2027년까지는 그대로지만 기본공제가 250만원 → 2,500만원(10년 거주·30억 이하)으로 늘 수 있어요.":Y=="2028"?"'보유 2% + 거주 6%'로 바뀌고 공제액 상한이 생겨요.":"'거주 8%'만 남고 공제액 상한이 생겨요. 살지 않고 갖고만 있던 기간은 공제가 줄어요.")+" 장기공제율이 "+Math.round(sc.rate*100)+"% → "+Math.round(sg.rate*100)+"%로 바뀌어요.":
@@ -1131,7 +1143,7 @@ function qTimeline(){var Y={};function add(y,t){(Y[y]=Y[y]||[]).push(t)}
 function qAssume(c){var a=[];
  if(qWork())a.push('과세표준은 근로소득공제·사회보험료·기본공제만 반영해 대략 '+fmt(c.tb*W)+'으로 추정했어요.'+(QA.type=="both"?' 월급(근로소득금액 '+fmt((qWage()-wageDed(qWage()))*W)+')과 사업소득금액 '+fmt(qBiz()*W)+'을 합쳤어요.':''));
  if(QA.house=="0"&&qNum("rent")>0)a.push('월세는 집이 없는 세대의 세대주가 내는 것으로 봤어요.');
- if(QA.house=="2")a.push('집이 2채 이상이면 모두 <b>2주택</b>으로 보고 계산했어요. 3주택 이상은 종부세 세율이 더 높고, 조정대상지역 양도세 중과도 +30%p라 실제 세금은 더 많을 수 있어요.');
+ if(QA.house=="2")a.push('집이 여러 채면 종부세는 공시가격 합계로, 양도세는 팔 집 한 채만 계산했어요. 여러 채를 팔면 먼저 판 집은 다주택 상태로 계산돼서, 파는 순서에 따라 세금이 달라질 수 있어요.');
  if(QA.house&&QA.house!="0")a.push('종부세는 2027년분만 보여 드려요. 공시가격은 그대로라고 봤어요.');
  if(qHas("sellHouse"))a.push((QA.house=="1"?'1세대 1주택 비과세 요건(2년 보유 등)을 채운다고 봤어요. ':'')+'집을 산 가격에 취득세·중개수수료 같은 경비가 들어 있다고 봤어요.');
  if(qHas("vat"))a.push('카드 매출 세액공제는 소비자를 상대하는 업종(소매·음식·숙박 등)이라고 봤고, 납부세액 한도는 반영하지 않았어요.');
@@ -1139,23 +1151,24 @@ function qAssume(c){var a=[];
  if(qHas("inherit"))a.push('상속세는 일괄공제 5억원과 신고세액공제 3%만 반영했어요.');
  a.push('근로장려금, 고령자 비수도권 이주 감면, 육아휴직 복귀자 추가공제, 접대비 증빙 기준, 법인 차량은 간단 계산에서 빠져 있어요. \'자세히 보기\'에서 계산할 수 있어요.');
  return a}
-function qItem(x){var cls=x.v>0.5?"good":x.v<-0.5?"bad":"flat";return '<div class="qitem"><div class="qh"><b>'+x.t+'</b><span class="qv '+cls+'">'+(cls=="flat"?"변화 없음":(x.v>0?"▼ ":"▲ ")+fmt(Math.abs(x.v)))+'</span></div><p>'+x.w+'</p><span class="chip">'+x.y+'</span></div>'}
+function qItem(x){var cls=x.v>0.5?"good":x.v<-0.5?"bad":"flat";return '<details class="qitem"><summary class="qh"><span class="qt"><b>'+x.t+'</b><span class="chip">'+x.y+'</span></span><span class="qv '+cls+'">'+(cls=="flat"?"변화 없음":(x.v>0?"▼ ":"▲ ")+fmt(Math.abs(x.v)))+'</span></summary><p>'+x.w+'</p></details>'}
 function qRender(){var el=$("qk");if(!el)return;var L=qList();
  if(QI<0){el.innerHTML='<h2>간단하게 계산하기</h2><p>질문 몇 개에만 답하면 개정안으로 내 세금이 어떻게 달라지는지 바로 보여 드려요.</p><button type="button" class="qgo" data-q="start">시작하기</button>';return}
  if(QI>=L.length){var c=qCalc(),it=c.items;if(!qSynced){qSynced=true;qFill(false)}
   var yr=it.filter(function(x){return !x.g}),on=it.filter(function(x){return x.g}),hl=function(lab,v){return '<p class="qtot">'+lab+' '+(Math.abs(v)<0.5?'<strong class="flat">변화 없음</strong>':sign(v))+'</p>'},multi=(yr.length?1:0)+(on.length?1:0)+(c.corp?1:0)>1;
   el.innerHTML='<h2>무엇이 바뀌나요</h2>'+(yr.length||!it.length&&!c.corp?hl(multi?'매년 내 세금은':'모두 합치면',c.tot):'')+(on.length?hl(multi||on.length>1?'팔거나 살 때·상속 때 (한 번)':'모두 합치면',c.once):'')+(c.corp?hl('내 법인은 (매년)',c.corp.v):'')+
+   (it.length?'<p class="qtap">금액을 누르면 이유를 볼 수 있어요</p>':'')+
    (yr.length?(multi?'<h4>매년 내는 세금</h4>':'')+yr.map(qItem).join(""):'')+(!it.length&&!c.corp?'<p class="qsub">입력하신 내용으로는 2027년에 바뀌는 세금이 없어요.</p>':'')+
    (on.length?'<h4>팔거나 살 때·상속 때 (한 번)</h4>'+on.map(qItem).join(""):'')+
    (c.corp?'<h4>내 법인</h4>'+qItem(c.corp):'')+
    (qTimeline().length?'<h4>언제부터 적용되나요</h4><ul class="tl">'+qTimeline().map(function(t){return '<li><b>'+t[0]+'</b><span>'+t[1]+'</span></li>'}).join("")+'</ul>':'')+
-   '<p class="qsub qsync">답한 값이 아래 \'개정안으로 내 세금은 이렇게 달라져요\'와 세목별 탭 입력칸에 바로 들어갔어요. 답하지 않은 칸은 비어 있어요. 세목별 탭에서 빈칸을 채우면 아래 표에 바로 반영돼요.</p><button type="button" class="qgo" data-q="detail">세목별로 자세히 입력하기</button><button type="button" class="qback" data-q="restart">다시 하기</button>'+
+   '<p class="qsub qsync">답한 값은 아래 세목별 탭에도 들어가 있어요.</p><button type="button" class="qgo" data-q="detail">세목별로 자세히 입력하기</button><button type="button" class="qback" data-q="restart">다시 하기</button>'+
    '<p class="qnote">▼ 덜 내요 · ▲ 더 내요</p>'+
    '<details class="calc qnote"><summary>이렇게 가정했어요</summary><ul class="qnote">'+qAssume(c).map(function(t){return '<li>'+t+'</li>'}).join("")+'</ul></details>';return}
  var q=L[QI],v=QA[q.k],body,opts=qv(q.o);
  if(q.t=="ch")body='<div class="qch">'+opts.map(function(o){return '<button type="button" data-q="ch" data-v="'+o[0]+'" aria-pressed="'+(v==o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
  else if(q.t=="multi")body='<div class="qch">'+opts.map(function(o){return '<button type="button" data-q="mt" data-v="'+o[0]+'" aria-pressed="'+qHas(o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
- else body='<label class="qin"><input id="qinp" type="text" inputmode="numeric" autocomplete="off" placeholder="'+q.ph+'" value="'+(v||"")+'"><span>'+q.u+'</span></label>'+(q.extra||[]).map(function(e){return '<p class="qlab">'+e.l+'</p><label class="qin"><input class="qex" data-k="'+e.k+'" type="text" inputmode="numeric" autocomplete="off" placeholder="'+e.ph+'" value="'+(QA[e.k]||"")+'"><span>'+e.u+'</span></label>'}).join("");
+ else body='<label class="qin"><input id="qinp" type="text" inputmode="numeric" autocomplete="off" placeholder="'+q.ph+'" value="'+(v||"")+'"><span>'+q.u+'</span></label>'+(q.extra||[]).filter(function(e){return !e.when||e.when()}).map(function(e){return '<p class="qlab">'+e.l+'</p><label class="qin"><input class="qex" data-k="'+e.k+'" type="text" inputmode="numeric" autocomplete="off" placeholder="'+e.ph+'" value="'+(QA[e.k]||"")+'"><span>'+e.u+'</span></label>'}).join("");
  el.innerHTML='<div class="qbar"><i style="width:'+Math.round((QI+1)/L.length*100)+'%"></i></div><div class="qn">'+(QI+1)+' / '+L.length+'</div><h3>'+qv(q.q)+'</h3>'+(q.sub?'<p class="qsub">'+qv(q.sub)+'</p>':'')+body+
   (q.t=="ch"?'':'<button type="button" class="qgo" data-q="next">다음</button>')+'<button type="button" class="qback" data-q="prev">이전</button>';
  var inp=$("qinp");if(inp){inp.addEventListener("keydown",function(e){if(e.key=="Enter")qNext()})}}
@@ -1172,7 +1185,7 @@ function qFill(nav){qClear();var T=qTb(),biz=QA.type=="biz",sec="inc";
   if(QA.sp!="no")addDep({rel:"spouse",age:"",kind:"pay",amt:QA.sp=="pay"?qNum("spPay"):0});for(var k=0;k<qNum("deps");k++)addDep({rel:"desc",age:10,kind:"inc",amt:0});
   if(QA.house=="0"&&qNum("rent")>0){$("f1rent").value=qNum("rent");$("rhh").value="head";$("rhouse").checked=true;$("rmove").checked=true}
   $("f10hh").value="auto";$("f10tot").value=qWage()+(QA.sp=="pay"?qNum("spPay"):0)}
- if(QA.house&&QA.house!="0"){$("hpub").value=qNum("pub");$("hcnt").value=QA.house=="1"?"1":"2";$("hres").checked=qNum("live")>0;$("hlive").value=qNum("live");if(QA.house!="1")$("hother").value=0}
+ if(QA.house&&QA.house!="0"){$("hpub").value=qNum("pub");$("hcnt").value=qCnt();$("hres").checked=qNum("live")>0;$("hlive").value=qNum("live");if(QA.house!="1")$("hother").value=0}
  if(qHas("sellHouse")){qSet("hsell",qNum("hsell"));qSet("hbuy",qNum("hbuy"));qSet("hy",QA.hy||"2029");qSet("hhold",qNum("hhold"));qSet("hlive",qNum("hlive"));qSet("hadj",QA.hadj=="y")}
  if(qHas("vat")){qSet("bform","ind");qSet("bprev",qNum("vprev"));qSet("bind",true);if(qNum("vcard"))qSet("f4pay",qNum("vcard"));if(qNum("vfood")){qSet("f3sales",qNum("vprev"));qSet("f3buy",qNum("vfood"))}}
  if(qHas("car")){qSet("f11kind",QA.ckind=="eco"?"eco":"ice");qSet("f11price",qNum("cprice"));qSet("f11biz",QA.cbiz?qNum("cbiz"):100)}
@@ -1209,6 +1222,14 @@ function run(){document.querySelectorAll(".fld").forEach(enh);sync()}
 run();new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true});
 ["click","change","input"].forEach(function(t){document.addEventListener(t,function(){setTimeout(sync,0)})});
 })();
+
+/* 만원 입력칸: 1억 이상이면 아래에 (3억 5,000만원)처럼 읽기 쉬운 금액 표시 */
+function korMan(m){m=Math.floor(m);var jo=Math.floor(m/1e8),eok=Math.floor(m%1e8/1e4),man=m%1e4,o=[];if(jo)o.push(jo.toLocaleString("ko-KR")+"조");if(eok)o.push(eok.toLocaleString("ko-KR")+"억");if(man)o.push(man.toLocaleString("ko-KR")+"만");return o.join(" ")+"원"}
+function wonOne(inp){var box=inp.closest(".ibox,.qin");if(!box)return;var u=box.querySelector(".unit,span");if(!u||u.textContent.trim()!=="만원")return;var h=box.nextElementSibling;if(!h||!h.classList.contains("wonh")){h=document.createElement("p");h.className="wonh";h.hidden=true;box.parentNode.insertBefore(h,box.nextSibling)}var v=parseFloat(String(inp.value).replace(/[^0-9.]/g,""));if(v>=10000){h.textContent="("+korMan(v)+")";h.hidden=false}else{h.hidden=true}}
+function wonAll(){[].forEach.call(document.querySelectorAll(".ibox input,.qin input"),wonOne)}
+document.addEventListener("input",function(e){if(e.target.matches&&e.target.matches(".ibox input,.qin input"))wonOne(e.target)});
+document.addEventListener("click",function(){setTimeout(wonAll,0)});
+setTimeout(wonAll,0);
 </script>
 </body>
 </html>
