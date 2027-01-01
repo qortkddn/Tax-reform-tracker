@@ -316,6 +316,22 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .qk details.qitem[open] .qv::after{transform:rotate(90deg)}
 .qk details.qitem>p{margin:10px 0 2px;padding:12px 14px;background:var(--bg);border-radius:12px}
 .qk .qtap{font-size:13px;color:var(--sub);margin:4px 0 0}
+/* 숫자로 보기 탭 */
+.nb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.nb h2{font-size:17px;margin:0 0 10px;word-break:keep-all}
+.nb .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.nb .r:first-of-type{border-top:none}
+.nb .r span{color:var(--sub);font-size:14px;word-break:keep-all}
+.nb .r b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:16px}
+.nb .r b.good{color:var(--ok)}.nb .r b.bad{color:var(--bad)}
+.nb .k{font-size:14px;margin:8px 0 0;word-break:keep-all}
+.nb details{margin-top:6px}
+.nb details>summary{cursor:pointer;color:var(--sub);font-size:13px;font-weight:600;list-style:none;padding:6px 0}
+.nb details>summary::-webkit-details-marker{display:none}
+.nb details>summary::after{content:" ▾"}
+.nb details[open]>summary::after{content:" ▴"}
+.nb details p{font-size:13.5px;color:var(--sub);margin:4px 0 6px;line-height:1.6;word-break:keep-all}
+.nbmore{display:block;text-align:center;background:var(--accbg);color:var(--acc);font-weight:700;border-radius:10px;padding:13px;text-decoration:none;margin:4px 0 14px}
 </style>
 </head>
 <body>
@@ -465,6 +481,40 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="cards"></div>
 </section>
 
+<section id="sec-stat" hidden>
+<p class="lead">국세청이 공개한 <b>실제 납세자 통계</b>로 개정 세법을 돌려본 결과예요. 2025년 납세자 기준 참고용 추정이에요.</p>
+<div class="nb">
+<h2>종합부동산세</h2>
+<div class="r"><span>공시가격 12~14억 1세대 1주택자</span><b class="good">약 8.6만 명 → 0원</b></div>
+<div class="r"><span>전체 종부세 (2027년)</span><b class="bad">+5,100억 ~ +1.4조원</b></div>
+<div class="r"><span>전체 종부세 (2028년 이후)</span><b class="bad">+9,700억 ~ +2.3조원</b></div>
+<details><summary>왜 범위로 나오나요?</summary><p>다주택자가 실제로 사는 집의 가격 비중과 조정대상지역 여부는 공개 통계가 없어요. 없는 숫자를 정하지 않고, 가능한 가장 적은 경우와 가장 많은 경우를 모두 계산했어요. 정부 발표(2027년 +8,227억원)도 이 범위 안에 들어와요.</p></details>
+</div>
+<div class="nb">
+<h2>14억원 경계</h2>
+<div class="r"><span>공시가격 14억원</span><b>0원</b></div>
+<div class="r"><span>14억 1만원 · 실거주 안 함</span><b class="bad">약 45만원</b></div>
+<div class="r"><span>해당하는 사람 (14~16억)</span><b>약 2,400명</b></div>
+<details><summary>무슨 뜻인가요?</summary><p>1주택은 14억원까지 종부세가 없지만, 넘는 순간 실거주하지 않으면 12억원만 빼줘요. 그래서 1만원 차이로 세금이 약 45만원(고령·장기 세액공제 전) 생겨요.</p></details>
+</div>
+<div class="nb">
+<h2>근로장려금 (가구당 평균)</h2>
+<div class="r"><span>단독 가구</span><b class="good">+16.8만원</b></div>
+<div class="r"><span>홑벌이 가구</span><b class="good">+26.6만원</b></div>
+<div class="r"><span>맞벌이 가구</span><b class="good">+52.6만원</b></div>
+<p class="k">맞벌이 가구가 가장 많이 늘어요.</p>
+<details><summary>기준</summary><p>2025년 신청 가구 461만 가구 기준이에요. 소득 기준이 올라 새로 받게 되는 가구는 통계가 없어 빼서, 실제 전체 증가는 이보다 커요.</p></details>
+</div>
+<div class="nb">
+<h2>월세세액공제 한도 확대</h2>
+<div class="r"><span>평균 공제받은 월세</span><b>연 280~320만원</b></div>
+<div class="r"><span>공제 한도</span><b>1,000만 → 1,400만원</b></div>
+<p class="k">평균적인 세입자는 한도에 한참 못 미쳐서 달라지는 게 없어요.</p>
+<details><summary>기준</summary><p>2025년 근로자 95.8만 명이 평균 47.7만원을 공제받았어요(국세통계). 공제율 15~17%로 거꾸로 계산한 값이에요.</p></details>
+</div>
+<a class="nbmore" href="report.html">어떻게 계산했는지 자세히 보기 →</a>
+</section>
+
 <section class="cta" aria-labelledby="ctaH">
 <h2 id="ctaH">정확한 판단은 전문가에게</h2>
 <p>참고용 추정치예요. 실제 신고·절세는 세무사·회계사와 상담하세요.</p>
@@ -486,7 +536,7 @@ var W=10000;
 var fmt=function(n){return Math.round(n).toLocaleString("ko-KR")+"원"};
 var man=function(v){return fmt(v*W)};
 var $=function(id){return document.getElementById(id)};
-var SECS=[["sum","한눈에 보기"],["home","내 집 한 채"],["inc","종합소득세법"],["corp","법인세법"],["cg","양도소득세 (주택 외)"],["inh","상속·증여세"]];
+var SECS=[["sum","한눈에 보기"],["home","내 집 한 채"],["inc","종합소득세법"],["corp","법인세법"],["cg","양도소득세 (주택 외)"],["inh","상속·증여세"],["stat","숫자로 보기"]];
 var REL={spouse:"배우자",asc:"직계존속",desc:"직계비속",sib:"형제자매"};
 var YRS=[["2027","2027년"],["2028","2028년"],["2029","2029년 이후"]];
 var BR=[[1400,.06,0],[5000,.15,126],[8800,.24,576],[15000,.35,1544],[30000,.38,1994],[50000,.40,2594],[100000,.42,3594],[1e12,.45,6594]];
@@ -959,7 +1009,7 @@ var SUMX=[];$("sum").innerHTML=SECS.filter(function(s){return s[0]!="sum"&&$("ig
 function tab(n){for(var k=0;k<3;k++){$("b"+k).setAttribute("aria-selected",k==n?"true":"false");$("t"+k).hidden=k!=n}}
 [0,1,2].forEach(function(k){$("b"+k).onclick=function(){tab(k)}});
 function showSec(s){SECS.forEach(function(x){$("sec-"+x[0]).hidden=x[0]!=s;$("st-"+x[0]).setAttribute("aria-selected",x[0]==s?"true":"false")});try{history.replaceState(null,"",s=="sum"?location.pathname+location.search:"#t-"+s)}catch(e){}}
-$("secTabs").innerHTML=SECS.map(function(x){return '<button type="button" role="tab" id="st-'+x[0]+'" aria-controls="sec-'+x[0]+'">'+x[1]+(x[0]=="sum"?'':'<small>'+ITEMS.filter(function(it){return it.sec==x[0]}).length+'</small>')+'</button>'}).join("");
+$("secTabs").innerHTML=SECS.map(function(x){return '<button type="button" role="tab" id="st-'+x[0]+'" aria-controls="sec-'+x[0]+'">'+x[1]+((x[0]=="sum"||x[0]=="stat")?'':'<small>'+ITEMS.filter(function(it){return it.sec==x[0]}).length+'</small>')+'</button>'}).join("");
 SECS.forEach(function(x){$("st-"+x[0]).onclick=function(){showSec(x[0])}});
 document.addEventListener("click",function(e){var a=e.target.closest("[data-sec]");if(a){e.preventDefault();showSec(a.dataset.sec);if(a.dataset.sub)tab(+a.dataset.sub);(a.dataset.top?$("ig-"+a.dataset.sec):$("p-"+a.dataset.sec)).scrollIntoView({behavior:"smooth"})}});
 /* 12.2 국회 본회의 결과: 법률로 정하는 항목은 확정, 시행령 사항은 2027.2 시행령 개정 때 확정 */

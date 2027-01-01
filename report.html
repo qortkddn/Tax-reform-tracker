@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>국세청 통계로 검증한 2027 개정 세법 — 개정 세법 시뮬레이터</title>
+<meta name="description" content="국세청 공개 통계로 납세자 분포를 복원하고, 현행 세액을 재현해 검증한 뒤 2027 개정 세법(국회 통과안)의 효과를 추정한 분석 보고서예요.">
+<link rel="canonical" href="https://qortkddn.github.io/Tax-reform-tracker/report.html">
+<script>if(location.hostname==="qortkddn.github.io"){(function(){var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id=G-L1XN2YELX1";document.head.appendChild(g)})();window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-L1XN2YELX1")}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#6b7684;--line:#e5e8eb;--acc:#2f6bff;--accbg:#edf3ff;--ok:#0fa57a;--bad:#e5413c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.back{display:inline-block;color:var(--acc);text-decoration:none;font-weight:600;font-size:14px;margin-bottom:12px}
+.kicker{color:var(--sub);font-size:13px;margin:0}
+h1{font-size:24px;line-height:1.35;margin:4px 0 14px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15.5px;margin:16px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 14px}
+.card p{margin:0 0 10px}
+.sum li{margin-bottom:6px}
+ol,ul{padding-left:20px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.note{font-size:13px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--accbg);color:var(--acc);margin-right:4px}
+.foot{font-size:12.5px;color:var(--sub);margin-top:20px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./#t-stat">← 시뮬레이터로 돌아가기</a>
+<p class="kicker">개정 세법 시뮬레이터 · 분석 보고서</p>
+<h1>국세청 통계로 검증한 2027 개정 세법</h1>
+
+<div class="card sum">
+<h2>요약</h2>
+<ul>
+<li><b>모델 검증:</b> 국세통계로 복원한 납세자에 현행법을 적용하니 2025년 실제 종부세를 <b>오차 0.8%</b>로 재현했어요. 정부가 발표한 세수효과도 모델 범위 안에 들어왔어요.</li>
+<li><b>국회 수정의 효과:</b> 비거주 1주택 공제를 9억원에서 12억원으로 되돌린 수정으로 줄어든 종부세는 <b>연 100~200억원</b>이에요. 개편 전체 효과(연 1~2조원대)의 1% 안팎이에요.</li>
+<li><b>발견:</b> 14억원 경계에서 1만원 차이로 세금이 약 45만원 생기는 절벽이 있어요. 근로장려금은 맞벌이 가구가 가장 많이 늘어요. 월세공제 한도 확대는 평균적인 세입자에게 효과가 없어요.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>1. 방법</h2>
+<ol>
+<li><b>데이터:</b> 국세통계포털에 공개된 구간별 통계(인원·과세표준·세액)를 사용했어요. 개인 단위 자료는 쓰지 않았어요.</li>
+<li><b>분포 복원:</b> 구간별 합계가 실제 통계와 정확히 일치하도록 가상 납세자 분포를 만들었어요.</li>
+<li><b>현행 재현:</b> 사이트 계산기와 <b>같은 계산식</b>에 현행법을 넣어, 실제 세액이 나오는지 먼저 확인했어요. 맞추는 데 쓰지 않은 숫자로 따로 검증했어요.</li>
+<li><b>개정 적용:</b> 같은 납세자에 정부안과 국회 통과안을 각각 적용해 차이를 계산했어요.</li>
+</ol>
+<h3>근거 없는 숫자는 쓰지 않았어요</h3>
+<p>공개 통계가 없는 값은 임의로 정하지 않았어요. 가능한 가장 적은 경우와 가장 많은 경우를 모두 계산해 결과를 범위로 보여줘요.</p>
+<table>
+<tr><th>필요한 값</th><th>처리</th></tr>
+<tr><td>1주택자 중 1세대 1주택 비율</td><td><span class="tag">통계</span>과표 12억원 초과 구간 실측 59%</td></tr>
+<tr><td>고가 1주택자 실거주 비율</td><td><span class="tag">통계</span>주거실태조사 서울 자가점유/자가보유 92%</td></tr>
+<tr><td>재산 50% 감액 가구 비율 (근로장려금)</td><td><span class="tag">통계</span>평탄구간 평균 지급액에서 역산 13~16%</td></tr>
+<tr><td>법인 섞임 비율 (종부세)</td><td><span class="tag">통계</span>그룹별 실제 세액과 개인 세율 세액 차이로 역산</td></tr>
+<tr><td>다주택자 거주주택 비중, 조정대상지역 여부</td><td>근거 없음 → 양 끝값으로 범위 계산</td></tr>
+<tr><td>1주택자 거주기간</td><td>근거 없음 → 0년~보유기간 전부로 범위 계산</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>2. 검증 결과</h2>
+<h3>종합부동산세 (2025년 결정)</h3>
+<table>
+<tr><th></th><th class="n">실제</th><th class="n">모델</th></tr>
+<tr><td>결정세액</td><td class="n">1조3,089억원</td><td class="n">1조2,985억원</td></tr>
+<tr><td>과표 12억원 초과 1~2주택</td><td class="n">1만9,623명</td><td class="n">2만963명</td></tr>
+<tr><td>과표 12억원 초과 3주택 이상</td><td class="n">3,844명</td><td class="n">4,141명</td></tr>
+</table>
+<p class="note">과표 12억원 초과 인원은 분포를 맞출 때 쓰지 않은 숫자예요. 실제 값은 개인만, 모델 값은 법인이 포함된 값이라 모델이 조금 커요.</p>
+<h3>정부 발표와 비교 (정부안, 현행 대비)</h3>
+<table>
+<tr><th></th><th class="n">정부 발표</th><th class="n">모델 범위</th></tr>
+<tr><td>2027년</td><td class="n">+8,227억원</td><td class="n">+5,231억 ~ +1조3,797억원</td></tr>
+<tr><td>2028년 (누적)</td><td class="n">+1조9,193억원</td><td class="n">+9,772억 ~ +2조2,817억원</td></tr>
+</table>
+<h3>근로장려금 (2025년 신청)</h3>
+<table>
+<tr><th></th><th class="n">실제 금액</th><th class="n">모델</th><th class="n">오차</th></tr>
+<tr><td>단독</td><td class="n">3조265억원</td><td class="n">3조185억원</td><td class="n">−0.3%</td></tr>
+<tr><td>홑벌이</td><td class="n">1조7,636억원</td><td class="n">1조8,021억원</td><td class="n">+2.2%</td></tr>
+<tr><td>맞벌이</td><td class="n">4,987억원</td><td class="n">5,271억원</td><td class="n">+5.7%</td></tr>
+</table>
+<p class="note">분포는 인원만으로 맞췄고, 금액은 맞추는 데 쓰지 않은 독립 검증이에요.</p>
+</div>
+
+<div class="card">
+<h2>3. 발견과 제언</h2>
+<h3>① 14억원 절벽</h3>
+<p>통과안에서 단독명의 1주택은 공시가격 14억원까지 종부세가 없지만, 14억원을 넘으면 실거주하지 않는 경우 12억원만 공제돼요. 그래서 14억원과 14억 1만원 사이에서 세금이 <b>0원 → 약 45만원</b>(세액공제 전)으로 뛰어요. 14~16억원 1세대 1주택자 약 3만 명 중 비거주자 약 2,400명이 영향권이에요.</p>
+<p><b>제언:</b> 14억원을 넘는 비거주자의 공제를 한 번에 2억원 줄이지 말고, 초과 금액에 따라 서서히 줄이는 방식이 필요해요. 대상이 약 2,400명이라 세수 부담도 작아요.</p>
+<h3>② 국회 수정은 세수에 거의 영향이 없었어요</h3>
+<p>비거주 공제 9억원 안이 철회되고 14억원 이하 일괄 비과세가 생겼지만, 줄어든 세수는 <b>연 100~200억원</b>이에요. 14억원을 넘는 1주택자 중 비거주자가 약 8%로 적기 때문이에요. 논란에 비해 재정 영향은 작았다는 점을 숫자로 보여줘요.</p>
+<h3>③ 근로장려금은 맞벌이에게 가장 크게</h3>
+<table>
+<tr><th></th><th class="n">가구당 증가</th><th class="n">증가율</th></tr>
+<tr><td>단독</td><td class="n ok">+16.8만원</td><td class="n">+18%</td></tr>
+<tr><td>홑벌이</td><td class="n ok">+26.6만원</td><td class="n">+17%</td></tr>
+<tr><td>맞벌이</td><td class="n ok">+52.6만원</td><td class="n">+32%</td></tr>
+</table>
+<p>기존 신청 가구 기준 연 약 1.0조원(신청액 기준)이 늘어요. 맞벌이 평탄구간을 넓힌 효과로, "혼인에 따른 불이익 완화"라는 개정 취지가 숫자로 확인돼요.</p>
+<h3>④ 월세공제 한도 확대는 평균 세입자에게 효과가 없어요</h3>
+<p>2025년 근로자 95.8만 명이 평균 47.7만원을 공제받았어요. 공제율로 거꾸로 계산하면 평균 공제 월세는 <b>연 280~320만원</b>으로, 기존 한도 1,000만원의 약 30%예요. 한도를 1,400만원으로 올려도 혜택은 월 83만원 넘게 내는 세입자에게만 가요.</p>
+<p><b>제언:</b> 세입자 부담을 실제로 덜려면 한도보다 공제율이나 소득 기준을 조정하는 편이 더 많은 사람에게 닿아요. 다만 월세 분포 통계가 공개되지 않아 수혜 인원은 추정하지 않았어요.</p>
+</div>
+
+<div class="card">
+<h2>4. 한계</h2>
+<ul>
+<li><b>새로 과세·수급되는 사람 제외:</b> 지금은 종부세를 안 내는데 새로 내게 되는 다주택자와, 소득 기준이 올라 근로장려금을 새로 받는 가구는 분포 자료가 없어 뺐어요. 실제 효과는 종부세·근로장려금 모두 이보다 커요.</li>
+<li><b>공시가격 동결:</b> 세법 변화만 보기 위해 가격은 2025년 그대로 두었어요. 세부담 상한도 반영하지 않았어요.</li>
+<li><b>법인:</b> 공제감면의 지역별 통계가 공개되어 있지 않아 지방 우대 효과는 추정하지 않았어요. 정부 추계는 법인 전체 △1,636억원이에요.</li>
+<li><b>구간 안 분포:</b> 통계 구간 안에서는 고르게 분포한다고 보고 인원을 셌어요. 14억원 경계 인원 같은 값은 어림값이에요.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>자료</h2>
+<ul class="note">
+<li>국세청 국세통계포털(<a href="https://tasis.nts.go.kr" rel="noopener">tasis.nts.go.kr</a>): 주택분 종합부동산세 현황 II(과세표준, 보유주택수) 2025년, 가구 유형별 근로장려금 신청 현황 I(신청규모) 2025년, 근로소득 연말정산 신고현황(세액공제) 2025년</li>
+<li>재정경제부 「2026년 세제개편안」(2026.8.3) Ⅴ. 세수효과 및 세부담 귀착</li>
+<li>국회예산정책처 「2026년 세법개정안 분석」 보도자료</li>
+<li>국토교통부 「2024년도 주거실태조사」, 서울시 「2024 서울시 주거실태조사」</li>
+<li>과표 12억원 초과 인원 구성: 뉴시스(2026.7.30) 국세통계 분석 보도</li>
+</ul>
+<p class="note">계산 코드와 옮겨 적은 통계는 <a href="https://github.com/qortkddn/Tax-reform-tracker/tree/main/sim" rel="noopener">GitHub 저장소의 sim 폴더</a>에 공개돼 있어요.</p>
+</div>
+
+<p class="foot">개인이 만든 비공식 포트폴리오로 정부·국회·언론사와 관계없어요. 모든 수치는 공개 통계에 기반한 참고용 추정이며 세무 자문이 아니에요.</p>
+</main>
+</body>
+</html>
